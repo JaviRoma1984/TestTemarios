@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" data-color="claro" data-letra="normal">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <title>TestTemarios</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <button id="marca" class="marca" title="Ir al inicio"><span class="logo">✓</span> TestTemarios</button>
+    <div class="hueco"></div>
+    <button id="chip-gen" class="chip-gen" hidden></button>
+    <button id="btn-ajustes" class="rueda" title="Configuración" aria-label="Configuración">⚙</button>
+  </header>
+  <div class="cuerpo">
+    <nav id="lateral" class="lateral"></nav>
+    <main id="principal" class="principal"></main>
+  </div>
+  <div id="capas"></div>
+  <div id="avisos" aria-live="polite"></div>
+  <script src="ui.js"></script>
+  <script src="app.js"></script>
+  <script src="vista-inicio.js"></script>
+  <script src="vista-importar.js"></script>
+  <script src="vista-temario.js"></script>
+  <script src="vista-test.js"></script>
+  <script src="vista-resultado.js"></script>
+  <script src="vista-ajustes.js"></script>
+  <script src="arranque.js"></script>
+</body>
+</html>

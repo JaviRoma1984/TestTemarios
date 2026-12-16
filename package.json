@@ -1,0 +1,24 @@
+{
+  "name": "testtemarios",
+  "productName": "TestTemarios",
+  "version": "1.0.0",
+  "description": "Convierte temarios en PDF en tests tipo oposición: por temas y simulacros del temario completo, con historial y repaso de fallos.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "e2e": "node scripts/e2e-lanzar.js",
+    "icono": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icon.ps1",
+    "empaquetar": "node scripts/empaquetar.js",
+    "instalar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/instalar.ps1"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "45.3.2"
+  }
+}
