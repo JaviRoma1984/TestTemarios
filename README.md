@@ -8,14 +8,15 @@ No usa ninguna clave ni gasta nada aparte de tu suscripción a Claude, y para ha
 
 ## Cómo se usa
 
-1. **＋ Nuevo temario** → **Copiar instrucciones para Claude**.
-2. En [claude.ai](https://claude.ai) adjunta el PDF de tu temario, pega las instrucciones y envía. Descarga el archivo
+1. **¿Cómo crear preguntas de un temario?** (arriba, junto a la rueda ⚙; también **＋ Nuevo temario**) abre la guía paso
+   a paso. Pulsa **Copiar el mensaje**.
+2. En [claude.ai](https://claude.ai) adjunta el PDF de tu temario, pega el mensaje y envía. Descarga el archivo
    `.json` que te entregue. Si el temario es largo, Claude te dará un archivo por tema.
 3. **⬆ Importar temario** (o arrastra el archivo a la ventana). Aparecen los temas y sus tests.
 
 Si importas otro archivo con el mismo nombre de temario, el programa dice cuántas preguntas y temas nuevos trae y
 pregunta antes de añadirlos. Lo repetido no entra. Para pedirle más preguntas de un temario que ya tienes, en
-**＋ Nuevo temario** elige **Más preguntas para «…»** antes de copiar las instrucciones.
+la guía elige **Más preguntas para «…»** antes de copiar el mensaje.
 
 ## Cómo sabe el programa cuál es la respuesta verdadera
 

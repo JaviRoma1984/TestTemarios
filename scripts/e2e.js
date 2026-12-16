@@ -83,11 +83,20 @@ module.exports = function (ventana, app) {
     await pulsa('#cerrar-ajustes');
     ok(await js(`App.estado.ajustes.testTema===50 && App.estado.ajustes.simulacroPreguntas===100`), 'de fábrica: tests de 50 y examen general de 100');
 
+    ok(await js(`(() => { const g=${$('#btn-guia')}.getBoundingClientRect(), r=${$('#btn-ajustes')}.getBoundingClientRect();
+      return ${$('#btn-guia')}.textContent==='¿Cómo crear preguntas de un temario?' && g.right<=r.left && Math.abs((g.top+g.bottom)-(r.top+r.bottom))<8; })()`), 'el botón de la guía está a la izquierda de la rueda dentada');
+    await pulsa('#btn-guia');
+    await espera($('#copiar-instrucciones'), 'guía paso a paso');
+    ok(await js(`api.pedir('instrucciones:leer').then((t) => ${$('#texto-instrucciones')}.textContent === t && ${$('#texto-instrucciones')}.offsetHeight > 300)`), 'la guía enseña el mensaje completo, a la vista');
+    await pulsa('#copiar-mensaje');
+    await espera(`document.getElementById('avisos').textContent.includes('Mensaje copiado')`);
+    await cerrarAvisos();
+    await pulsa('#marca');
     await pulsa('#nuevo-temario');
     await espera($('#copiar-instrucciones'), 'pantalla de nuevo temario');
-    ok(await js(`document.querySelectorAll('.paso').length===3 && /testtemarios-preguntas/.test(${$('#texto-instrucciones')}.textContent) && /al menos 50/.test(${$('#texto-instrucciones')}.textContent)`), '«Nuevo temario» explica los 3 pasos y trae las instrucciones para Claude');
+    ok(await js(`document.querySelectorAll('.paso').length===5 && /testtemarios-preguntas/.test(${$('#texto-instrucciones')}.textContent) && /al menos 50/.test(${$('#texto-instrucciones')}.textContent)`), '«Nuevo temario» lleva a la misma guía, con sus 5 pasos y las instrucciones para Claude');
     await pulsa('#copiar-instrucciones');
-    await espera(`document.getElementById('avisos').textContent.includes('Instrucciones copiadas')`);
+    await espera(`document.getElementById('avisos').textContent.includes('Mensaje copiado')`);
     await cerrarAvisos();
     await captura('03-nuevo-temario');
 
@@ -193,6 +202,14 @@ module.exports = function (ventana, app) {
     await pulsa('#cerrar-ajustes');
     await cerrarAvisos();
     await captura('10-rojo-letra-grande');
+    // Con la letra muy grande y la ventana al mínimo, el botón sigue cabiendo en la barra.
+    ventana.setSize(920, 640);
+    await dormir(300);
+    ok(await js(`${$('#btn-guia')}.offsetHeight < 80 && ${$('#btn-ajustes')}.getBoundingClientRect().right <= window.innerWidth`), 'la barra de arriba cabe en la ventana más pequeña');
+    await captura('10b-barra-pequena');
+    ok(await js(`(() => { const p=${$('#principal')}; return p.scrollWidth <= p.clientWidth; })()`), 'con la letra muy grande nada se sale por la derecha');
+    ventana.setSize(1366, 900);
+    await dormir(300);
     await pulsa('.hacer-test');
     await pulsa('.modal-botones .primario');
     await espera($('.opcion'));

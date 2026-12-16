@@ -2,6 +2,7 @@
 
 document.getElementById('marca').addEventListener('click', () => App.ir('inicio'));
 document.getElementById('btn-ajustes').addEventListener('click', () => App.abrirAjustes());
+document.getElementById('btn-guia').addEventListener('click', () => App.ir('nuevo'));
 
 // Arrastrar sobre la ventana el archivo de Claude o un temario exportado.
 document.addEventListener('dragover', (e) => e.preventDefault());
