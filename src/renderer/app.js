@@ -65,7 +65,7 @@ const App = {
     pon(
       lateral,
       h('button', { class: 'boton primario ancho', id: 'nuevo-temario', onclick: () => App.ir('nuevo') }, '＋ Nuevo temario'),
-      h('button', { class: 'boton ancho', id: 'importar-temario', title: 'Añadir las preguntas de Claude o un temario exportado', onclick: () => App.restaurar() }, '⬆ Importar temario'),
+      h('button', { class: 'boton ancho', id: 'importar-temario', title: 'Añadir las preguntas de la IA o un temario exportado', onclick: () => App.restaurar() }, '⬆ Importar temario'),
       h('button', { class: 'boton ancho', id: 'exportar-temario', disabled: !App.estado.temarios.length, title: 'Guardar en un archivo un temario con sus preguntas', onclick: () => App.exportarElegido() }, '⬇ Exportar temario'),
       h('h3', null, 'Mis temarios'),
       App.estado.temarios.length
@@ -81,7 +81,7 @@ const App = {
     );
   },
 
-  /** Importa las preguntas de Claude (.json) o un temario exportado (.zip): el de la ruta, o el que se elija. */
+  /** Importa las preguntas de la IA (.json) o un temario exportado (.zip): el de la ruta, o el que se elija. */
   async restaurar(ruta = null) {
     if (!(await App.puedeSalir())) return;
     await UI.intentar(async () => {

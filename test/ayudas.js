@@ -1,5 +1,5 @@
 'use strict';
-/* Archivos de preguntas inventados, como los que entrega Claude. */
+/* Archivos de preguntas inventados, como los que entrega una IA. */
 const fs = require('fs');
 
 const TITULOS = ['El reglamento de la biblioteca', 'El archivo municipal', 'Atención al ciudadano', 'El registro'];
@@ -17,7 +17,7 @@ const pregunta = (tema, n) => ({
 /**
  * @param {Object<number, number|[number, number]>} temas número de tema → cuántas preguntas, o [desde, hasta]
  */
-function deClaude(temas, temario = 'Auxiliar de biblioteca') {
+function deIA(temas, temario = 'Auxiliar de biblioteca') {
   return {
     formato: 'testtemarios-preguntas',
     temario,
@@ -37,4 +37,4 @@ function escribir(ruta, datos) {
   return ruta;
 }
 
-module.exports = { deClaude, escribir, pregunta, TITULOS };
+module.exports = { deIA, escribir, pregunta, TITULOS };

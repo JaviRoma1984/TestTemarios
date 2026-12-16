@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Importa el archivo de preguntas que hace Claude. Crea el temario o, si ya existe uno con ese
+ * Importa el archivo de preguntas que hace una IA. Crea el temario o, si ya existe uno con ese
  * nombre, le suma las preguntas y temas nuevos (nunca duplica). El archivo se revisa campo a campo.
  */
 const fs = require('fs');
@@ -9,7 +9,7 @@ const { validar, huellaDe, limpiar } = require('../shared/preguntas');
 const { normalizar } = require('../shared/texto');
 
 const MAX_ARCHIVO = 30 * 1024 * 1024;
-const NO_ES = 'Ese archivo no tiene el formato de TestTemarios. Pídeselo a Claude con las instrucciones de «Nuevo temario».';
+const NO_ES = 'Ese archivo no tiene el formato de TestTemarios. Pídeselo a la IA con el mensaje de «¿Cómo crear preguntas de un temario?».';
 
 /** Admite el JSON solo o envuelto en un bloque de código o en texto (por si se ha copiado y pegado). */
 function leer(ruta) {
@@ -22,7 +22,7 @@ function leer(ruta) {
     try {
       datos = JSON.parse(texto.slice(texto.indexOf('{'), texto.lastIndexOf('}') + 1));
     } catch (e2) {
-      throw new Error('El archivo está cortado o no es un JSON válido. Pide a Claude que lo vuelva a hacer, con menos temas por archivo.');
+      throw new Error('El archivo está cortado o no es un JSON válido. Pide a la IA que lo vuelva a hacer, con menos temas por archivo.');
     }
   }
   if (!datos || !Array.isArray(datos.temas) || !datos.temas.some((t) => t && Array.isArray(t.preguntas))) throw new Error(NO_ES);

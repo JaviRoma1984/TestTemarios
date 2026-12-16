@@ -72,6 +72,7 @@ module.exports = function (ventana, app) {
     await espera($('.portada'), 'portada');
     ok(await todoAbierto(), 'al abrir está todo desbloqueado, sin pedir ninguna clave');
     ok(await js(`!/Gemini|clave/i.test(document.body.innerText)`), 'no queda rastro de Gemini en el inicio');
+    ok(await js(`!/claude/i.test(document.body.innerText)`), 'el inicio tampoco nombra ninguna IA en concreto');
     await captura('01-inicio');
 
     await pulsa('#btn-ajustes');
@@ -94,15 +95,16 @@ module.exports = function (ventana, app) {
     await pulsa('#marca');
     await pulsa('#nuevo-temario');
     await espera($('#copiar-instrucciones'), 'pantalla de nuevo temario');
-    ok(await js(`document.querySelectorAll('.paso').length===5 && /testtemarios-preguntas/.test(${$('#texto-instrucciones')}.textContent) && /al menos 50/.test(${$('#texto-instrucciones')}.textContent)`), '«Nuevo temario» lleva a la misma guía, con sus 5 pasos y las instrucciones para Claude');
+    ok(await js(`document.querySelectorAll('.paso').length===5 && /testtemarios-preguntas/.test(${$('#texto-instrucciones')}.textContent) && /al menos 50/.test(${$('#texto-instrucciones')}.textContent)`), '«Nuevo temario» lleva a la misma guía, con sus 5 pasos y el mensaje para la IA');
+    ok(await js(`!/claude/i.test(document.body.innerText)`), 'la guía habla de «IA», sin nombrar ninguna en concreto');
     await pulsa('#copiar-instrucciones');
     await espera(`document.getElementById('avisos').textContent.includes('Mensaje copiado')`);
     await cerrarAvisos();
     await captura('03-nuevo-temario');
 
-    elegir(process.env.TESTTEMARIOS_CLAUDE);
-    await pulsa('#importar-claude');
-    await espera(`App.detalle && App.detalle.totalPreguntas===9 && ${$('#simulacro')}`, 'importación del archivo de Claude');
+    elegir(process.env.TESTTEMARIOS_PREGUNTAS);
+    await pulsa('#importar-archivo');
+    await espera(`App.detalle && App.detalle.totalPreguntas===9 && ${$('#simulacro')}`, 'importación del archivo de la IA');
     ok((await js(`document.querySelectorAll('.bloque-tema:not(.general)').length`)) === 3, 'importa los 3 temas con sus 9 preguntas y monta los tests');
     ok(
       await js(`![...document.querySelectorAll('#principal button')].some((b)=>/Añadir PDF|Exportar|Crear preguntas|Más preguntas/.test(b.textContent))`),
@@ -245,8 +247,8 @@ module.exports = function (ventana, app) {
     ok(await js(`App.detalle.totalPreguntas===9 && !${$('#simulacro')}.disabled`), 'importar el .zip lo recupera con las 9 preguntas, listo para hacer tests');
     await captura('12-importado');
 
-    // Importar lo que ya se tiene: avisa y no lo duplica (ni el .zip ni el archivo de Claude).
-    for (const [ruta, que, texto] of [[zipExportado, 'el .zip', 'ya existe'], [process.env.TESTTEMARIOS_CLAUDE, 'el archivo de Claude', 'todas las preguntas']]) {
+    // Importar lo que ya se tiene: avisa y no lo duplica (ni el .zip ni el archivo de la IA).
+    for (const [ruta, que, texto] of [[zipExportado, 'el .zip', 'ya existe'], [process.env.TESTTEMARIOS_PREGUNTAS, 'el archivo de la IA', 'todas las preguntas']]) {
       await cerrarAvisos();
       elegir(ruta);
       await pulsa('#importar-temario');
@@ -257,7 +259,7 @@ module.exports = function (ventana, app) {
     }
 
     // Un segundo archivo amplía el temario, preguntando antes.
-    elegir(process.env.TESTTEMARIOS_CLAUDE2);
+    elegir(process.env.TESTTEMARIOS_PREGUNTAS2);
     await pulsa('#importar-temario');
     await espera($('.modal'), 'pregunta para ampliar');
     ok(await js(`/112 preguntas nuevas y 1 tema nuevo/.test(${$('.modal')}.textContent)`), 'dice cuántas preguntas y temas nuevos trae');

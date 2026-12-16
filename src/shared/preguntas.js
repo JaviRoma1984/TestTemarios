@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Revisa las preguntas que llegan en el archivo de Claude. Las que no sirven para un test
+ * Revisa las preguntas que llegan en el archivo de la IA. Las que no sirven para un test
  * (sin 4 opciones distintas, con «todas las anteriores», repetidas…) se descartan.
  */
 const { normalizar } = require('./texto');

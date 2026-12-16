@@ -3,15 +3,15 @@
 Programa de Windows para preparar oposiciones con tests tipo autoescuela: 4 respuestas y solo una verdadera, tests por
 tema y un examen general de todo el temario, con historial y repaso de los fallos.
 
-Las preguntas las prepara **tu Claude** a partir del PDF del temario; el programa las importa una vez y las guarda.
-No usa ninguna clave ni gasta nada aparte de tu suscripción a Claude, y para hacer tests no necesita internet.
+Las preguntas las prepara **la IA que tú quieras** a partir del PDF del temario; el programa las importa una vez y las
+guarda. No usa ninguna clave, y para hacer tests no necesita internet.
 
 ## Cómo se usa
 
 1. **¿Cómo crear preguntas de un temario?** (arriba, junto a la rueda ⚙; también **＋ Nuevo temario**) abre la guía paso
    a paso. Pulsa **Copiar el mensaje**.
-2. En [claude.ai](https://claude.ai) adjunta el PDF de tu temario, pega el mensaje y envía. Descarga el archivo
-   `.json` que te entregue. Si el temario es largo, Claude te dará un archivo por tema.
+2. En tu IA (una que admita adjuntar PDF) adjunta el temario, pega el mensaje y envía. Descarga el archivo
+   `.json` que te entregue. Si el temario es largo, te dará un archivo por tema.
 3. **⬆ Importar temario** (o arrastra el archivo a la ventana). Aparecen los temas y sus tests.
 
 Si importas otro archivo con el mismo nombre de temario, el programa dice cuántas preguntas y temas nuevos trae y
@@ -70,7 +70,7 @@ para quitarla.
 
 ## Privacidad
 
-El programa no envía nada por internet. El PDF lo adjuntas tú en claude.ai, con las condiciones de tu cuenta.
+El programa no envía nada por internet. El PDF lo adjuntas tú en la IA que elijas, con las condiciones de esa cuenta.
 Temarios, preguntas e historial se guardan en `%APPDATA%\TestTemarios`. Ningún PDF ni dato tuyo va en este repositorio.
 
 ## Configuración (⚙)
@@ -85,7 +85,7 @@ Temarios, preguntas e historial se guardan en `%APPDATA%\TestTemarios`. Ningún 
 
 | Fase | Qué | Estado |
 |---|---|---|
-| F1 | Añadir PDF y separar los temas dentro del programa | ➖ (el PDF ahora va a Claude) |
+| F1 | Añadir PDF y separar los temas dentro del programa | ➖ (el PDF ahora va a la IA) |
 | F2 | Guardar y borrar temarios (preguntando antes) | 🟡 |
 | F3 | Crear preguntas con Gemini | ➖ |
 | F4 | Varios tests de hasta 50 preguntas por tema (práctica y examen) | 🟡 |
@@ -95,13 +95,13 @@ Temarios, preguntas e historial se guardan en `%APPDATA%\TestTemarios`. Ningún 
 | F8 | PDF escaneados con Gemini | ➖ |
 | F9 | Instalador con acceso directo | 🟡 |
 | F10 | Exportar e importar temarios en `.zip`, sin duplicados | 🟡 |
-| F11 | Prueba real con tu Claude y tu temario | ⬜ |
+| F11 | Prueba real con tu IA y tu temario | ⬜ |
 | F12 | Aspecto de los tests: pregunta enmarcada y respuestas A, B, C, D del color elegido | ✅ |
 | F13 | Bloqueo hasta añadir la clave de Gemini | ➖ |
 | F14 | Botón «Crear preguntas» | ➖ |
 | F15 | Barra de progreso de la creación | ➖ |
 | F16 | Historial por tema y examen general con el suyo | 🟡 |
-| F17 | Preguntas hechas por tu Claude e importadas; sin claves y todo desbloqueado | 🟡 |
+| F17 | Preguntas hechas por una IA e importadas; sin claves y todo desbloqueado | 🟡 |
 
 ## Desarrollo
 

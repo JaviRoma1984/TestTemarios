@@ -1,5 +1,5 @@
 'use strict';
-/* Lo que se le pega a Claude junto al PDF para que devuelva las preguntas en el formato del programa. */
+/* Lo que se le pega a la IA junto al PDF para que devuelva las preguntas en el formato del programa. */
 
 const FORMATO = `{
   "formato": "testtemarios-preguntas",

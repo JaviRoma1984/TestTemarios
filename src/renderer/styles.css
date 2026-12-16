@@ -148,7 +148,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); widt
 .insignia.bien { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
 .insignia.mal { color: var(--mal); background: color-mix(in srgb, var(--mal) 14%, var(--surface)); }
 
-/* Pantalla «Nuevo temario»: los pasos y el texto que se le pega a Claude. */
+/* Pantalla «Nuevo temario»: los pasos y el texto que se le pega a la IA. */
 .paso { display: flex; gap: 1rem; align-items: flex-start; }
 .paso > div { flex: 1; min-width: 0; }
 .paso h2 { margin: .3rem 0 .4rem; font-size: 1.15rem; }

@@ -5,7 +5,7 @@
  */
 const E = require('../shared/examen');
 const intercambio = require('./intercambio');
-const preguntasDeClaude = require('./importar-preguntas');
+const preguntasDeIA = require('./importar-preguntas');
 const { instrucciones } = require('../shared/instrucciones');
 
 const COLORES = ['claro', 'oscuro', 'rosa', 'manzana', 'naranja', 'morado', 'rojo', 'lima'];
@@ -68,7 +68,7 @@ function crearApp({ store, version = '' }) {
       return ajustesActuales();
     },
 
-    /** El texto que se le pega a Claude; con un temario, para ampliarlo con preguntas nuevas. */
+    /** El texto que se le pega a la IA; con un temario, para ampliarlo con preguntas nuevas. */
     instrucciones(id = null) {
       let temario = null;
       if (id) {
@@ -129,9 +129,9 @@ function crearApp({ store, version = '' }) {
 
     exportarTemario: (id, ruta) => intercambio.exportar(store, id, ruta),
 
-    /** Un .zip exportado por el programa o el archivo de preguntas de Claude. */
+    /** Un .zip exportado por el programa o el archivo de preguntas de la IA. */
     importarTemario: (ruta, opciones) =>
-      /\.zip$/i.test(ruta) ? intercambio.importar(store, ruta) : preguntasDeClaude.importar(store, ruta, opciones),
+      /\.zip$/i.test(ruta) ? intercambio.importar(store, ruta) : preguntasDeIA.importar(store, ruta, opciones),
 
     crearTest(id, { tipo, temaId = null, n = 0, parte = 0, intentoId = null, soloFalladas = false } = {}) {
       const ajustes = ajustesActuales();

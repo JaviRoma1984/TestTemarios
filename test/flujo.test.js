@@ -1,5 +1,5 @@
 'use strict';
-/* Recorrido completo sin ventana: archivo de Claude → test → historial → exportar → borrar. */
+/* Recorrido completo sin ventana: archivo de la IA → test → historial → exportar → borrar. */
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -8,7 +8,7 @@ const path = require('path');
 const zip = require('../src/engine/zip');
 const { Store } = require('../src/engine/store');
 const { crearApp } = require('../src/engine/app');
-const { deClaude, escribir } = require('./ayudas');
+const { deIA, escribir } = require('./ayudas');
 
 function montar() {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-'));
@@ -31,7 +31,7 @@ const con = (fn) => () => {
 };
 
 test('de principio a fin', con((x) => {
-  const r = x.app.importarTemario(x.archivo(deClaude({ 1: 6, 2: 3, 3: 3 })));
+  const r = x.app.importarTemario(x.archivo(deIA({ 1: 6, 2: 3, 3: 3 })));
   assert.deepStrictEqual([r.temas, r.preguntas, r.descartadas, r.anadidas], [3, 12, 0, false]);
   const id = r.id;
   const temaId = x.app.temario(id).temas[0].id;
@@ -86,7 +86,7 @@ test('de principio a fin', con((x) => {
 }));
 
 test('como máximo 50 preguntas por test de tema y 100 el examen general', con((x) => {
-  const { id } = x.app.importarTemario(x.archivo(deClaude({ 1: 120, 2: 60, 3: 40 })));
+  const { id } = x.app.importarTemario(x.archivo(deIA({ 1: 120, 2: 60, 3: 40 })));
   const d = x.app.temario(id);
   assert.deepStrictEqual(d.temas.map((t) => t.tests), [[50, 50, 20], [50, 10], [40]]);
   assert.strictEqual(x.app.crearTest(id, { tipo: 'simulacro' }).items.length, 100);
@@ -105,14 +105,14 @@ test('como máximo 50 preguntas por test de tema y 100 el examen general', con((
 }));
 
 test('otro archivo del mismo temario suma solo lo nuevo, y avisando antes', con((x) => {
-  const primero = x.archivo(deClaude({ 1: 3 }));
+  const primero = x.archivo(deIA({ 1: 3 }));
   const { id } = x.app.importarTemario(primero);
 
   const igual = x.app.importarTemario(primero);
   assert.deepStrictEqual([igual.yaExiste, igual.nuevas], ['Auxiliar de biblioteca', 0]);
 
   // Trae 2 preguntas nuevas del tema 1 (y 3 que ya están) y un tema 2 entero; el nombre, sin tildes ni mayúsculas.
-  const mas = x.archivo(deClaude({ 1: 5, 2: 4 }, 'AUXILIAR DE BIBLIOTECA'), 'mas.json');
+  const mas = x.archivo(deIA({ 1: 5, 2: 4 }, 'AUXILIAR DE BIBLIOTECA'), 'mas.json');
   const aviso = x.app.importarTemario(mas);
   assert.deepStrictEqual([aviso.yaExiste, aviso.nuevas, aviso.temasNuevos, aviso.ruta], ['Auxiliar de biblioteca', 6, 1, mas]);
   assert.strictEqual(x.app.temario(id).totalPreguntas, 3, 'sin permiso no toca nada');
@@ -125,20 +125,20 @@ test('otro archivo del mismo temario suma solo lo nuevo, y avisando antes', con(
 }));
 
 test('admite el archivo entre comillas de código y explica por qué rechaza los malos', con((x) => {
-  const json = JSON.stringify(deClaude({ 1: 2 }, 'Envuelto'));
+  const json = JSON.stringify(deIA({ 1: 2 }, 'Envuelto'));
   assert.strictEqual(x.app.importarTemario(x.archivo(`﻿Aquí tienes:\n\`\`\`json\n${json}\n\`\`\`\n`, 'a.json')).preguntas, 2);
   assert.throws(() => x.app.importarTemario(x.archivo(json.slice(0, -40), 'b.json')), /cortado/);
   assert.throws(() => x.app.importarTemario(x.archivo({ preguntas: [] }, 'c.json')), /formato/);
-  const malas = deClaude({ 1: 1 }, 'Malas');
+  const malas = deIA({ 1: 1 }, 'Malas');
   malas.temas[0].preguntas[0].incorrectas.pop();
   assert.throws(() => x.app.importarTemario(x.archivo(malas, 'd.json')), /ninguna pregunta válida/);
-  malas.temas[0].preguntas.push(deClaude({ 1: [2, 2] }).temas[0].preguntas[0]);
+  malas.temas[0].preguntas.push(deIA({ 1: [2, 2] }).temas[0].preguntas[0]);
   assert.strictEqual(x.app.importarTemario(x.archivo(malas, 'e.json')).descartadas, 1);
   assert.strictEqual(x.app.estado().temarios.length, 2);
 }));
 
 test('exportar e importar conserva temas, preguntas y respuestas', con((x) => {
-  const { id } = x.app.importarTemario(x.archivo(deClaude({ 1: 3, 2: 3, 3: 3 })));
+  const { id } = x.app.importarTemario(x.archivo(deIA({ 1: 3, 2: 3, 3: 3 })));
   x.app.terminarTest(id, x.app.crearTest(id, { tipo: 'simulacro' }));
 
   const ruta = path.join(x.carpeta, 'copia.zip');

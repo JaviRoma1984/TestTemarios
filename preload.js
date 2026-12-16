@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const CANALES = [
   'estado', 'ajustes:guardar',
-  'instrucciones:leer', 'instrucciones:copiar', 'claude:abrir',
+  'instrucciones:leer', 'instrucciones:copiar',
   'temario:leer', 'temario:renombrar', 'temario:borrar', 'tema:renombrar',
   'temario:exportar', 'temario:importar',
   'test:crear', 'test:terminar', 'test:enCurso',

@@ -1,6 +1,6 @@
 'use strict';
 /* Ventana de TestTemarios y puente con la lógica (src/engine/app.js). */
-const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, clipboard, Menu } = require('electron');
 const path = require('path');
 const { Store } = require('./src/engine/store');
 const { crearApp } = require('./src/engine/app');
@@ -13,7 +13,7 @@ let ventana = null;
 let testEnCurso = false;
 
 const FILTRO_TEMARIO = [{ name: 'Temario de TestTemarios (.zip)', extensions: ['zip'] }];
-const FILTRO_IMPORTAR = [{ name: 'Preguntas de Claude (.json) o temario exportado (.zip)', extensions: ['json', 'zip'] }];
+const FILTRO_IMPORTAR = [{ name: 'Preguntas de la IA (.json) o temario exportado (.zip)', extensions: ['json', 'zip'] }];
 // En las pruebas no se abren cuadros de diálogo: se usa este archivo.
 const archivoDePruebas = () => (e2e ? process.env.TESTTEMARIOS_ARCHIVO : '');
 
@@ -39,12 +39,11 @@ function registrar(logica) {
     estado: () => logica.estado(),
     'ajustes:guardar': (c) => logica.guardarAjustes(c),
     'instrucciones:leer': (id) => logica.instrucciones(id),
-    // En las pruebas no se toca el portapapeles del usuario ni se abre su navegador.
+    // En las pruebas no se toca el portapapeles del usuario.
     'instrucciones:copiar': (id) => {
       const texto = logica.instrucciones(id);
       if (!e2e) clipboard.writeText(texto);
     },
-    'claude:abrir': () => (e2e ? null : shell.openExternal('https://claude.ai/new')),
     'temario:leer': (id) => logica.temario(id),
     'temario:renombrar': (id, nombre) => logica.renombrarTemario(id, nombre),
     'temario:borrar': (id) => logica.borrarTemario(id),

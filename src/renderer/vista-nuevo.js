@@ -1,7 +1,7 @@
 'use strict';
 /*
  * La guía «¿Cómo crear preguntas de un temario?» (botón de arriba y «Nuevo temario»): las preguntas
- * las hace tu Claude a partir del PDF, y aquí está el mensaje completo para pedírselas.
+ * las hace la IA que quiera el usuario a partir del PDF, y aquí está el mensaje completo para pedírselas.
  */
 
 App.vistas.nuevo = async function (caja) {
@@ -28,7 +28,7 @@ App.vistas.nuevo = async function (caja) {
         onclick: () =>
           UI.intentar(async () => {
             await api.pedir('instrucciones:copiar', elegido());
-            UI.aviso('Mensaje copiado. Pégalo en Claude junto al PDF (Ctrl+V).', 'bien');
+            UI.aviso('Mensaje copiado. Pégalo en tu IA junto al PDF (Ctrl+V).', 'bien');
           }),
       },
       '📋 Copiar el mensaje'
@@ -39,7 +39,7 @@ App.vistas.nuevo = async function (caja) {
 
   caja.append(
     h('h1', null, '¿Cómo crear preguntas de un temario?'),
-    h('p', null, 'Las preguntas las prepara tu Claude a partir del PDF, con tu suscripción. Aquí solo se importan, una vez, y quedan guardadas.'),
+    h('p', null, 'Las preguntas las prepara la IA que tú quieras a partir del PDF. Aquí solo se importan, una vez, y quedan guardadas.'),
     paso(
       1,
       'Copia el mensaje para la IA',
@@ -49,23 +49,23 @@ App.vistas.nuevo = async function (caja) {
     ),
     paso(
       2,
-      'Abre Claude y adjunta tu temario',
-      h('p', null, 'Entra en claude.ai, empieza una conversación nueva y adjunta el PDF del temario (botón del clip o «+», o arrástralo).'),
-      h('button', { class: 'boton', onclick: () => api.pedir('claude:abrir') }, 'Abrir claude.ai ↗')
+      'Abre tu IA y adjunta el temario',
+      h('p', null, 'Entra en la IA que prefieras, empieza una conversación nueva y adjunta el PDF del temario (botón del clip o «+», o arrástralo). Tiene que ser una IA que admita archivos PDF.')
     ),
     paso(
       3,
       'Pega el mensaje y envíalo',
-      h('p', null, 'Pulsa en la casilla de escribir, pega con Ctrl+V y envía. Claude leerá el PDF y preparará las preguntas; puede tardar unos minutos.')
+      h('p', null, 'Pulsa en la casilla de escribir, pega con Ctrl+V y envía. La IA leerá el PDF y preparará las preguntas; puede tardar unos minutos.')
     ),
     paso(
       4,
       'Descarga el archivo .json',
-      h('p', null, 'Claude te entrega un archivo con las preguntas, sus 4 respuestas y cuál es la correcta. Descárgalo.'),
+      h('p', null, 'La IA te entrega un archivo con las preguntas, sus 4 respuestas y cuál es la correcta. Descárgalo.'),
       h(
         'ul',
         null,
         h('li', null, 'Si te lo escribe en pantalla en vez de darte un archivo, dile: «dámelo como archivo .json descargable».'),
+        h('li', null, 'Si tu IA no puede crear archivos, copia lo que escriba y guárdalo en un archivo de texto cuyo nombre acabe en .json.'),
         h('li', null, 'Si el temario es largo, te dará un archivo por tema: contéstale «sigue» y descarga cada uno.')
       )
     ),
@@ -73,7 +73,7 @@ App.vistas.nuevo = async function (caja) {
       5,
       'Impórtalo en TestTemarios',
       h('p', null, 'Elige el archivo descargado (o arrástralo a esta ventana). Si hay varios, impórtalos uno a uno: se van sumando y aparecen los temas y sus tests.'),
-      h('button', { class: 'boton primario', id: 'importar-claude', onclick: () => App.restaurar() }, '⬆ Importar el archivo')
+      h('button', { class: 'boton primario', id: 'importar-archivo', onclick: () => App.restaurar() }, '⬆ Importar el archivo')
     ),
     h(
       'div',

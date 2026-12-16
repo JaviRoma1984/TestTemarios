@@ -12,7 +12,7 @@ App.vistas.inicio = async function (caja) {
         h(
           'ol',
           { class: 'pasos' },
-          h('li', null, 'Dale a tu Claude el PDF de tu temario, con las instrucciones del programa.'),
+          h('li', null, 'Dale a una IA el PDF de tu temario, con el mensaje que te da el programa.'),
           h('li', null, 'Importa aquí el archivo que te devuelva.'),
           h('li', null, 'Haz tests por tema y el examen general de todo.')
         ),

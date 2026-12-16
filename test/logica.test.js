@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const P = require('../src/shared/preguntas');
 const E = require('../src/shared/examen');
 const { instrucciones } = require('../src/shared/instrucciones');
-const { pregunta, deClaude } = require('./ayudas');
+const { pregunta, deIA } = require('./ayudas');
 
 const buena = (extra) => ({ ...pregunta(1, 1), ...extra });
 
@@ -44,12 +44,13 @@ test('las instrucciones piden el formato y, al ampliar, respetan nombre y temas'
   assert.match(nuevas, /"correcta"/);
   assert.match(nuevas, /al menos 50 preguntas por tema/);
   assert.doesNotMatch(nuevas, /YA TENGO/);
+  assert.doesNotMatch(nuevas, /claude/i, 'vale para cualquier IA');
   const mas = instrucciones({ porTest: 30, temario: { nombre: 'Mi oposición', temas: [{ numero: 2, titulo: 'El archivo', preguntas: 12 }] } });
   assert.match(mas, /al menos 30 preguntas/);
   assert.match(mas, /Mi oposición/);
   assert.match(mas, /- 2\. El archivo \(12\)/);
   // El ejemplo de las propias instrucciones tiene la forma que se importa.
-  assert.ok(Object.keys(deClaude({ 1: 1 })).every((k) => nuevas.includes(`"${k}"`)));
+  assert.ok(Object.keys(deIA({ 1: 1 })).every((k) => nuevas.includes(`"${k}"`)));
 });
 
 const banco = Array.from({ length: 12 }, (_, i) => ({
