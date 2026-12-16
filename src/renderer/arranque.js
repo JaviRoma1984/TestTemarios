@@ -11,6 +11,7 @@ document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', async (e) => {
   e.preventDefault();
   if (App.testActivo) return;
+  if (App.bloqueado()) return UI.aviso('Primero añade tu clave de Gemini.', 'error');
   const exportado = [...e.dataTransfer.files].find((f) => /\.testtemario$/i.test(f.name));
   if (exportado) return App.restaurar(api.rutaDe(exportado));
   const archivos = [...e.dataTransfer.files].filter((f) => /\.pdf$/i.test(f.name));

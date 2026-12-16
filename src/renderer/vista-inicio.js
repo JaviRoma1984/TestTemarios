@@ -1,19 +1,23 @@
 'use strict';
 
-/** Aviso de que falta la clave de Gemini. */
-App.bandaClave = function () {
-  if (App.estado.hayClave) return null;
+/** Lo único que se puede hacer mientras no haya clave. */
+function pantallaBloqueo() {
   return h(
     'div',
-    { class: 'banda' },
-    h('div', null, h('strong', null, 'Falta tu clave gratuita de Gemini. '), 'Sin ella no se pueden crear preguntas (los tests ya creados sí se pueden hacer).'),
-    h('button', { class: 'boton primario', onclick: () => App.abrirAjustes('clave') }, 'Poner la clave')
+    { class: 'portada tarjeta bloqueo' },
+    h('div', { class: 'portada-icono' }, '🔒'),
+    h('h1', null, 'Añade tu clave de Gemini para empezar'),
+    h('p', null, 'El resto del programa se desbloquea en cuanto la guardes.'),
+    App.formularioClave({ boton: 'Guardar y desbloquear', alGuardar: () => App.pintar() })
   );
-};
+}
 
 App.vistas.inicio = async function (caja) {
+  if (App.bloqueado()) {
+    caja.append(pantallaBloqueo());
+    return;
+  }
   const temarios = App.estado.temarios;
-  caja.append(App.bandaClave() || '');
   if (!temarios.length) {
     caja.append(
       h(

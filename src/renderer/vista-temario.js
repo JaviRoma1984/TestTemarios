@@ -225,7 +225,6 @@ App.vistas.temario = async function (caja, { temarioId }) {
       h('button', { class: 'boton grande', id: 'exportar', title: 'Guardar en un archivo este temario con sus preguntas y respuestas', onclick: () => App.exportar(d.id) }, '⬇ Exportar'),
       h('button', { class: 'boton grande peligro', id: 'borrar-temario', onclick: () => borrarTemario(d) }, '🗑 Borrar')
     ),
-    App.bandaClave() || '',
     App.panelGeneracion(d.id),
     h('h2', null, 'Test por temas'),
     ...d.temas.map((t) => fichaTema(d, t)),

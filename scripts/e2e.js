@@ -64,15 +64,28 @@ module.exports = function (ventana, app) {
   const nota = () => js(`${$('#nota strong')}.textContent`);
   const cerrarAvisos = () => js(`document.getElementById('avisos').replaceChildren()`);
 
+  const todoBloqueado = () => js(`['#btn-ajustes','#nuevo-temario','#importar-temario'].every((s)=>document.querySelector(s).disabled)
+    && [...document.querySelectorAll('.lateral-temario')].every((b)=>b.disabled)`);
+
   async function completo() {
-    await espera($('.portada'), 'portada');
+    await espera($('.bloqueo'), 'pantalla de bloqueo');
+    ok(await todoBloqueado(), 'sin clave: todo bloqueado menos ponerla');
+    ok(await js(`(async () => { await App.ir('importar'); return App.vista.nombre === 'inicio'; })()`), 'sin clave no se entra en otras pantallas');
+    await captura('00-bloqueado');
+
+    await js(`${$('#clave')}.value='clave-falsa-que-google-rechaza-000'`);
+    await pulsa('#guardar-clave');
+    await espera(`!/^(Comprobando|Sin clave)/.test(${$('#estado-clave')}.textContent)`, 'clave rechazada');
+    ok((await todoBloqueado()) && !(await js(`App.estado.hayClave`)), 'una clave que Google rechaza no desbloquea');
+
+    await js(`${$('#clave')}.value='clave-de-prueba-0000000000'`);
+    await pulsa('#guardar-clave');
+    await espera(`!${$('.bloqueo')} && !${$('#nuevo-temario')}.disabled`, 'desbloqueo');
+    ok(await js(`!${$('#btn-ajustes')}.disabled && !${$('#importar-temario')}.disabled`), 'con la clave se desbloquea todo');
+    await cerrarAvisos();
     await captura('01-inicio');
 
     await pulsa('#btn-ajustes');
-    await js(`${$('#clave')}.value='clave-de-prueba-0000000000'`);
-    await pulsa('#guardar-clave');
-    await espera(`${$('#estado-clave')}.textContent.startsWith('✓')`, 'clave guardada');
-    ok(true, 'la clave se guarda desde la rueda dentada');
     await pulsa('[data-muestra="oscuro"]');
     await espera(`document.documentElement.dataset.color==='oscuro'`);
     await cerrarAvisos();
@@ -200,6 +213,14 @@ module.exports = function (ventana, app) {
     await espera(`App.detalle && App.estado.temarios.length===1 && ${$('#simulacro')}`, 'importación');
     ok(await js(`App.detalle.totalPreguntas===9 && App.detalle.peticionesPendientes===0 && !${$('#simulacro')}.disabled`), 'importar lo recupera con las 9 preguntas, listo para hacer tests');
     await captura('12-importado');
+
+    await pulsa('#btn-ajustes');
+    await pulsa('#borrar-clave');
+    await pulsa('.modal-botones .peligro');
+    await espera($('.bloqueo'), 'bloqueo al borrar la clave');
+    ok(await todoBloqueado(), 'al borrar la clave se vuelve a bloquear, con el temario guardado');
+    await cerrarAvisos();
+    await captura('13-bloqueado-con-temario');
   }
 
   wc.once('did-finish-load', async () => {

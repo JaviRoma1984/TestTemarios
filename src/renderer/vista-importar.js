@@ -158,5 +158,5 @@ function revision(borrador) {
 App.vistas.importar = async function (caja, { temarioId = null }) {
   if (App.lectura) caja.append(App.panelLectura());
   else if (App.borrador && (App.borrador.temarioId || null) === temarioId) pon(caja, revision(App.borrador));
-  else caja.append(h('h1', null, temarioId ? 'Añadir un PDF' : 'Nuevo temario'), App.bandaClave() || '', soltarZona(temarioId));
+  else caja.append(h('h1', null, temarioId ? 'Añadir un PDF' : 'Nuevo temario'), soltarZona(temarioId));
 };

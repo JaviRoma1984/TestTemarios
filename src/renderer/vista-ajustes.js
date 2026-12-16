@@ -6,6 +6,42 @@ const COLORES = [
   ['naranja', 'Blanco y naranja'], ['morado', 'Blanco y morado'], ['rojo', 'Rojo y negro'], ['lima', 'Lima y negro'],
 ];
 
+/** El formulario de la clave: lo usan la pantalla de bloqueo y la rueda dentada. */
+App.formularioClave = function ({ boton = 'Guardar', alGuardar }) {
+  const campo = h('input', { type: 'password', id: 'clave', placeholder: App.estado.hayClave ? '•••••••• (guardada)' : 'Pega aquí tu clave', autocomplete: 'off', spellcheck: 'false' });
+  const estado = h('p', { class: 'suave', id: 'estado-clave' }, App.estado.hayClave ? '✓ Clave guardada (cifrada en este PC).' : 'Sin clave todavía.');
+  const guardar = async () => {
+    estado.textContent = 'Comprobando…';
+    try {
+      const r = await api.pedir('clave:guardar', campo.value);
+      App.estado = await api.pedir('estado');
+      await alGuardar();
+      UI.aviso(r.aviso || `Clave correcta. Modelos gratuitos disponibles: ${r.modelos.join(', ')}.`, r.aviso ? 'error' : 'bien');
+    } catch (e) {
+      estado.textContent = e.message;
+    }
+  };
+  campo.addEventListener('keydown', (e) => e.key === 'Enter' && guardar());
+  return [
+    h(
+      'ol',
+      { class: 'suave' },
+      h('li', null, 'Pulsa «Conseguir clave» y entra con tu cuenta de Google.'),
+      h('li', null, 'Crea una clave en un proyecto sin facturación (así nunca puede costarte dinero).'),
+      h('li', null, 'Cópiala y pégala aquí.')
+    ),
+    h('button', { class: 'boton', onclick: () => api.pedir('clave:conseguir') }, 'Conseguir clave ↗'),
+    h(
+      'div',
+      { class: 'linea' },
+      campo,
+      h('button', { class: 'boton', title: 'Mostrar u ocultar', onclick: () => (campo.type = campo.type === 'password' ? 'text' : 'password') }, '👁'),
+      h('button', { class: 'boton primario', id: 'guardar-clave', onclick: guardar }, boton)
+    ),
+    estado,
+  ];
+};
+
 App.abrirAjustes = function (foco) {
   document.querySelector('.panel-ajustes-fondo')?.remove();
   const cuerpo = h('div');
@@ -31,49 +67,23 @@ App.abrirAjustes = function (foco) {
     h('input', { type: 'number', min, max, step: paso, value: App.estado.ajustes[clave], onchange: (e) => guardar({ [clave]: Number(e.target.value) }) });
 
   function apartadoClave() {
-    const campo = h('input', { type: 'password', id: 'clave', placeholder: App.estado.hayClave ? '•••••••• (guardada)' : 'Pega aquí tu clave', autocomplete: 'off', spellcheck: 'false' });
-    const estado = h('p', { class: 'suave', id: 'estado-clave' }, App.estado.hayClave ? '✓ Clave guardada (cifrada en este PC).' : 'Sin clave todavía.');
-    const guardarClave = async () => {
-      estado.textContent = 'Comprobando…';
-      try {
-        const r = await api.pedir('clave:guardar', campo.value);
-        App.estado = await api.pedir('estado');
-        pintar();
-        UI.aviso(r.aviso || `Clave correcta. Modelos gratuitos disponibles: ${r.modelos.join(', ')}.`, r.aviso ? 'error' : 'bien');
-      } catch (e) {
-        estado.textContent = e.message;
-      }
-    };
     return h(
       'section',
       null,
       h('h3', null, 'Clave gratuita de Gemini'),
-      h(
-        'ol',
-        { class: 'suave' },
-        h('li', null, 'Pulsa «Conseguir clave» y entra con tu cuenta de Google.'),
-        h('li', null, 'Crea una clave en un proyecto sin facturación (así nunca puede costarte dinero).'),
-        h('li', null, 'Cópiala y pégala aquí.')
-      ),
-      h('button', { class: 'boton', onclick: () => api.pedir('clave:conseguir') }, 'Conseguir clave ↗'),
-      h(
-        'div',
-        { class: 'linea' },
-        campo,
-        h('button', { class: 'boton', title: 'Mostrar u ocultar', onclick: () => (campo.type = campo.type === 'password' ? 'text' : 'password') }, '👁'),
-        h('button', { class: 'boton primario', id: 'guardar-clave', onclick: guardarClave }, 'Guardar')
-      ),
-      estado,
+      App.formularioClave({ alGuardar: pintar }),
       App.estado.hayClave &&
         h(
           'button',
           {
             class: 'enlace',
+            id: 'borrar-clave',
             onclick: async () => {
-              if (!(await UI.confirmar('¿Borrar la clave de este PC?', 'Las preguntas ya creadas se conservan.', { si: 'Borrar clave', peligro: true }))) return;
+              const aviso = 'El programa se bloqueará hasta que pongas otra. Tus temarios y tests se conservan.';
+              if (!(await UI.confirmar('¿Borrar la clave de este PC?', aviso, { si: 'Borrar clave', peligro: true }))) return;
               await api.pedir('clave:borrar');
               App.estado = await api.pedir('estado');
-              pintar();
+              cerrar(); // al cerrar se repinta, ya bloqueado
             },
           },
           'Borrar la clave'

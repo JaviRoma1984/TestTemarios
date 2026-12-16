@@ -125,6 +125,14 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); widt
 .pasos + button { display: block; margin: 0 auto .8rem; }
 .zona { text-align: center; padding: 3rem 1.5rem; border: 2px dashed var(--ink); }
 
+/* Sin clave: todo apagado menos el formulario para ponerla. */
+.bloqueo ol { display: table; margin: 1rem auto; text-align: left; }
+.bloqueo .linea { justify-content: center; max-width: 36rem; margin: 1rem auto .4rem; }
+.bloqueo .linea input { flex: 1; min-width: 14rem; }
+.lateral-temario:disabled, .rueda:disabled { opacity: .4; cursor: default; }
+.lateral-temario:disabled:hover { background: none; }
+.rueda:disabled:hover { border-color: var(--border); }
+
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .9rem; margin-top: 1rem; }
 .ficha { text-align: left; cursor: pointer; margin: 0; overflow-wrap: anywhere; }
 .ficha:hover { border-color: var(--ink); }

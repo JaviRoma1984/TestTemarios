@@ -30,6 +30,11 @@ const App = {
     return si;
   },
 
+  /** Sin clave de Gemini solo se puede hacer una cosa: ponerla. */
+  bloqueado() {
+    return !App.estado.hayClave;
+  },
+
   async ir(nombre, params = {}) {
     if (!(await App.puedeSalir())) return;
     App.vista = { nombre, params };
@@ -40,6 +45,10 @@ const App = {
   async pintar() {
     if (App.testActivo) return; // un test en pantalla no se repinta por avisos de fondo
     const turno = ++App.turno;
+    if (App.bloqueado()) App.vista = { nombre: 'inicio', params: {} };
+    const rueda = document.getElementById('btn-ajustes');
+    rueda.disabled = App.bloqueado();
+    rueda.title = App.bloqueado() ? 'Se desbloquea al añadir la clave de Gemini' : 'Configuración';
     App.pintarLateral();
     App.pintarChip();
     document.body.classList.toggle('modo-test', App.vista.nombre === 'test');
@@ -63,17 +72,18 @@ const App = {
   pintarLateral() {
     const actual = App.vista.params.temarioId;
     const lateral = document.getElementById('lateral');
+    const cerrado = App.bloqueado();
     lateral.replaceChildren();
     pon(
       lateral,
-      h('button', { class: 'boton primario ancho', id: 'nuevo-temario', onclick: () => App.ir('importar') }, '＋ Nuevo temario'),
-      h('button', { class: 'boton ancho', id: 'importar-temario', title: 'Añadir un temario exportado, con sus preguntas', onclick: () => App.restaurar() }, '⬆ Importar temario'),
-      h('h3', null, 'Mis temarios'),
+      h('button', { class: 'boton primario ancho', id: 'nuevo-temario', disabled: cerrado, onclick: () => App.ir('importar') }, `${cerrado ? '🔒' : '＋'} Nuevo temario`),
+      h('button', { class: 'boton ancho', id: 'importar-temario', disabled: cerrado, title: 'Añadir un temario exportado, con sus preguntas', onclick: () => App.restaurar() }, `${cerrado ? '🔒' : '⬆'} Importar temario`),
+      h('h3', null, `${cerrado ? '🔒 ' : ''}Mis temarios`),
       App.estado.temarios.length
         ? App.estado.temarios.map((t) =>
             h(
               'button',
-              { class: `lateral-temario ${actual === t.id ? 'activo' : ''}`, onclick: () => App.ir('temario', { temarioId: t.id }) },
+              { class: `lateral-temario ${actual === t.id ? 'activo' : ''}`, disabled: cerrado, onclick: () => App.ir('temario', { temarioId: t.id }) },
               h('strong', null, t.nombre),
               h('span', null, `${UI.cuantos(t.temas, 'tema', 'temas')} · ${UI.cuantos(t.preguntas, 'pregunta', 'preguntas')}`)
             )

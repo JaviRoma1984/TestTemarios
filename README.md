@@ -5,8 +5,8 @@ tests por tema y simulacros de todo el temario, con historial y repaso de los fa
 
 ## Cómo se usa
 
-1. Abre **TestTemarios** y pulsa la rueda dentada ⚙ → **Clave gratuita de Gemini**.
-2. Pulsa **Conseguir clave** (abre <https://aistudio.google.com/apikey>), crea una clave **en un proyecto sin facturación**, cópiala y pégala. Solo se hace una vez.
+1. Abre **TestTemarios**. Hasta que pongas tu clave gratuita de Gemini, todo está bloqueado 🔒 salvo el hueco para ponerla.
+2. Pulsa **Conseguir clave** (abre <https://aistudio.google.com/apikey>), crea una clave **en un proyecto sin facturación**, cópiala, pégala y pulsa **Guardar y desbloquear**. Solo se hace una vez (después se cambia o se borra desde la rueda ⚙).
 3. **＋ Nuevo temario**: elige el PDF (o arrástralo a la ventana). Puede ser uno con todo el temario o varios, uno por tema.
 4. Revisa los temas encontrados (puedes cambiar títulos, desmarcar, unir o dividir) y pulsa **Guardar temario**.
 5. Las preguntas se crean en ese momento. Mientras tanto se puede usar el programa.
@@ -16,7 +16,7 @@ tests por tema y simulacros de todo el temario, con historial y repaso de los fa
 
 - **⬇ Exportar** (dentro de un temario) guarda en un archivo `.testtemario` el temario con sus preguntas y respuestas.
 - **⬆ Importar temario** (barra de la izquierda, o arrastrando el archivo) lo recupera en este o en otro PC, sin volver
-  a llamar a Gemini y sin necesidad de clave. Nunca pisa un temario que ya tengas.
+  a llamar a Gemini (aunque en ese PC también hace falta una clave para desbloquear el programa). Nunca pisa un temario que ya tengas.
 
 El archivo no lleva tu clave ni tu historial de tests. Sí lleva el texto del temario: compártelo solo si puedes hacerlo.
 
@@ -70,7 +70,8 @@ cuántos fallos restan un acierto (por defecto 3), nota de aprobado, preguntas y
 | F9 | Instalador con acceso directo | 🟡 |
 | F10 | Exportar e importar temarios con sus preguntas | 🟡 |
 | F11 | Prueba real con tu clave y tu temario | ⬜ |
-| F12 | Aspecto de los tests: pregunta enmarcada y respuestas A, B, C, D en bloques del color elegido | 🟡 |
+| F12 | Aspecto de los tests: pregunta enmarcada y respuestas A, B, C, D en bloques del color elegido | ✅ |
+| F13 | Programa bloqueado hasta añadir la clave de Gemini | 🟡 |
 
 ## Desarrollo
 
