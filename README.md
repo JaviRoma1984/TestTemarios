@@ -12,7 +12,7 @@ guarda. No usa ninguna clave, y para hacer tests no necesita internet.
    a paso. Pulsa **Copiar el mensaje**.
 2. En tu IA (una que admita adjuntar PDF) adjunta el temario, pega el mensaje y envía. Descarga el archivo
    `.json` que te entregue. Si el temario es largo, te dará un archivo por tema.
-3. **⬆ Importar temario** (o arrastra el archivo a la ventana). Aparecen los temas y sus tests.
+3. En el paso 5 de la guía, **Importar el archivo** (o arrastra el archivo a la ventana). Aparecen los temas y sus tests.
 
 Si importas otro archivo con el mismo nombre de temario, el programa dice cuántas preguntas y temas nuevos trae y
 pregunta antes de añadirlos. Lo repetido no entra. Para pedirle más preguntas de un temario que ya tienes, en
@@ -65,7 +65,7 @@ para quitarla.
 
 - **⬇ Exportar temario**: eliges el temario y dónde guardarlo. Sale un `.zip` con sus temas, preguntas y respuestas,
   sin tu historial.
-- **⬆ Importar temario** lo recupera en este o en otro PC. Si ya existe (mismas preguntas o mismo nombre), avisa y no lo
+- Para recuperarlo en este o en otro PC: paso 5 de la guía, o arrastra el `.zip` a la ventana. Si ya existe (mismas preguntas o mismo nombre), avisa y no lo
   duplica.
 
 ## Privacidad

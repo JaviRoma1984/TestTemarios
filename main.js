@@ -30,7 +30,12 @@ async function dondeExportar(nombre) {
 
 async function queImportar() {
   if (archivoDePruebas()) return archivoDePruebas();
-  const r = await dialog.showOpenDialog(ventana, { title: 'Importar temario y preguntas', filters: FILTRO_IMPORTAR, properties: ['openFile'] });
+  const r = await dialog.showOpenDialog(ventana, {
+    title: 'Importar temario y preguntas',
+    defaultPath: app.getPath('desktop'),
+    filters: FILTRO_IMPORTAR,
+    properties: ['openFile'],
+  });
   return r.canceled ? '' : r.filePaths[0];
 }
 

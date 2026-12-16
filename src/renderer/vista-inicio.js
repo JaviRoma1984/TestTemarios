@@ -13,11 +13,10 @@ App.vistas.inicio = async function (caja) {
           'ol',
           { class: 'pasos' },
           h('li', null, 'Dale a una IA el PDF de tu temario, con el mensaje que te da el programa.'),
-          h('li', null, 'Importa aquí el archivo que te devuelva.'),
+          h('li', null, 'Importa el archivo que te devuelva (paso 5 de la guía).'),
           h('li', null, 'Haz tests por tema y el examen general de todo.')
         ),
-        h('button', { class: 'boton primario grande', onclick: () => App.ir('nuevo') }, '＋ Añadir mi primer temario'),
-        h('button', { class: 'enlace', onclick: () => App.restaurar() }, '¿Ya tienes el archivo? Impórtalo')
+        h('button', { class: 'boton primario grande', onclick: () => App.ir('nuevo') }, '＋ Añadir mi primer temario')
       )
     );
     return;

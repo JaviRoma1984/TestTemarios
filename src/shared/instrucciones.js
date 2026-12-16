@@ -28,7 +28,7 @@ const FORMATO = `{
  * @param {{nombre:string, temas:{numero:number, titulo:string, preguntas:number}[]}} [o.temario] para ampliar uno que ya se tiene
  */
 function instrucciones({ porTest = 50, temario = null } = {}) {
-  let texto = `Estoy preparando una oposición con el programa TestTemarios. Te adjunto el PDF de mi temario: prepara preguntas tipo test y entrégamelas en un archivo .json para descargar.
+  let texto = `Estoy preparando una oposición con el programa TestTemarios. Te adjunto el PDF de mi temario: prepara preguntas tipo test y guárdalas en un archivo .json en el Escritorio de mi ordenador. Si no puedes guardar archivos en mi ordenador, dame el archivo para descargar y lo guardaré yo en el Escritorio.
 
 CÓMO HACERLO
 1. Respeta los temas del temario, con su número y su título.
@@ -42,7 +42,7 @@ FORMATO DEL ARCHIVO (JSON válido, sin comentarios)
 ${FORMATO}
 
 SI EL TEMARIO ES LARGO
-No lo hagas todo de golpe: entrégame un archivo por tema, con el mismo nombre en «temario» en todos, y pregúntame si sigues con el siguiente. El programa los va sumando.
+No lo hagas todo de golpe: haz un archivo por tema (tema-1.json, tema-2.json…), con el mismo nombre en «temario» en todos, guárdalo en el Escritorio y pregúntame si sigues con el siguiente. El programa los va sumando.
 `;
   if (temario) {
     texto += `

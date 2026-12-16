@@ -44,8 +44,10 @@ App.vistas.nuevo = async function (caja) {
       1,
       'Copia el mensaje para la IA',
       temarios.length > 0 && h('label', { class: 'campo' }, '¿Para qué temario?', para),
-      h('p', null, 'No tienes que escribir nada: pulsa el botón. El mensaje entero está al final de esta página.'),
-      copiar('copiar-instrucciones')
+      h('p', null, 'No tienes que escribir nada: copia este mensaje entero. En él se le pide a la IA que guarde el archivo .json en el ', h('strong', null, 'Escritorio'), ' de tu ordenador.'),
+      h('p', { class: 'suave' }, 'Si tu IA no puede guardar en tu ordenador, te dará una descarga (suele ir a «Descargas»): pásala tú al Escritorio.'),
+      copiar('copiar-instrucciones'),
+      mensaje
     ),
     paso(
       2,
@@ -72,14 +74,9 @@ App.vistas.nuevo = async function (caja) {
     paso(
       5,
       'Impórtalo en TestTemarios',
-      h('p', null, 'Elige el archivo descargado (o arrástralo a esta ventana). Si hay varios, impórtalos uno a uno: se van sumando y aparecen los temas y sus tests.'),
+      h('p', null, 'Elige el archivo .json que está en tu Escritorio (o arrástralo a esta ventana). Si hay varios, impórtalos uno a uno: se van sumando y aparecen los temas y sus tests.'),
+      h('p', { class: 'suave' }, 'Desde aquí se importa también un temario exportado (.zip).'),
       h('button', { class: 'boton primario', id: 'importar-archivo', onclick: () => App.restaurar() }, '⬆ Importar el archivo')
-    ),
-    h(
-      'div',
-      { class: 'tarjeta' },
-      h('div', { class: 'cabecera' }, h('h2', null, 'Mensaje completo para la IA'), copiar('copiar-mensaje')),
-      mensaje
     )
   );
 };

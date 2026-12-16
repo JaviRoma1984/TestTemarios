@@ -42,6 +42,7 @@ test('las instrucciones piden el formato y, al ampliar, respetan nombre y temas'
   const nuevas = instrucciones({ porTest: 50 });
   assert.match(nuevas, /testtemarios-preguntas/);
   assert.match(nuevas, /"correcta"/);
+  assert.match(nuevas, /guárdalas en un archivo \.json en el Escritorio de mi ordenador/);
   assert.match(nuevas, /al menos 50 preguntas por tema/);
   assert.doesNotMatch(nuevas, /YA TENGO/);
   assert.doesNotMatch(nuevas, /claude/i, 'vale para cualquier IA');

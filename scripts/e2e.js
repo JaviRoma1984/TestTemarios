@@ -66,13 +66,20 @@ module.exports = function (ventana, app) {
   // El diálogo de abrir o guardar no se muestra en las pruebas: se le dice qué archivo «elegir».
   const elegir = (ruta) => (process.env.TESTTEMARIOS_ARCHIVO = ruta);
   const zipExportado = process.env.TESTTEMARIOS_ARCHIVO;
-  const todoAbierto = () => js(`['#btn-ajustes','#nuevo-temario','#importar-temario'].every((s)=>!document.querySelector(s).disabled) && !document.querySelector('.bloqueo, #clave')`);
+  const todoAbierto = () => js(`['#btn-ajustes','#btn-guia','#nuevo-temario'].every((s)=>!document.querySelector(s).disabled) && !document.querySelector('.bloqueo, #clave')`);
+
+  // Se importa desde el paso 5 de la guía.
+  const importar = async () => {
+    await pulsa('#btn-guia');
+    await pulsa('#importar-archivo');
+  };
 
   async function completo() {
     await espera($('.portada'), 'portada');
     ok(await todoAbierto(), 'al abrir está todo desbloqueado, sin pedir ninguna clave');
     ok(await js(`!/Gemini|clave/i.test(document.body.innerText)`), 'no queda rastro de Gemini en el inicio');
     ok(await js(`!/claude/i.test(document.body.innerText)`), 'el inicio tampoco nombra ninguna IA en concreto');
+    ok(await js(`!${$('#importar-temario')} && !/Impórtalo|Importar temario/.test(document.body.innerText)`), 'la página principal no tiene botón de importar');
     await captura('01-inicio');
 
     await pulsa('#btn-ajustes');
@@ -88,8 +95,11 @@ module.exports = function (ventana, app) {
       return ${$('#btn-guia')}.textContent==='¿Cómo crear preguntas de un temario?' && g.right<=r.left && Math.abs((g.top+g.bottom)-(r.top+r.bottom))<8; })()`), 'el botón de la guía está a la izquierda de la rueda dentada');
     await pulsa('#btn-guia');
     await espera($('#copiar-instrucciones'), 'guía paso a paso');
-    ok(await js(`api.pedir('instrucciones:leer').then((t) => ${$('#texto-instrucciones')}.textContent === t && ${$('#texto-instrucciones')}.offsetHeight > 300)`), 'la guía enseña el mensaje completo, a la vista');
-    await pulsa('#copiar-mensaje');
+    ok(await js(`api.pedir('instrucciones:leer').then((t) => { const p=${$('#texto-instrucciones')}, paso1=document.querySelector('.paso');
+      return p.textContent === t && p.offsetHeight > 300 && paso1.contains(p) && paso1.contains(${$('#copiar-instrucciones')}); })`), 'el paso 1 enseña el mensaje completo y el botón de copiarlo');
+    ok(await js(`/Escritorio/.test(document.querySelector('.paso').innerText) && /en el Escritorio de mi ordenador/.test(${$('#texto-instrucciones')}.textContent)`), 'el paso 1 y el mensaje dicen que el .json va al Escritorio');
+    ok(await js(`document.querySelector('#principal .contenido').lastElementChild.contains(${$('#importar-archivo')}) && !/Mensaje completo para la IA/.test(${$('#principal')}.innerText)`), 'la guía acaba en el paso 5, con el botón de importar');
+    await pulsa('#copiar-instrucciones');
     await espera(`document.getElementById('avisos').textContent.includes('Mensaje copiado')`);
     await cerrarAvisos();
     await pulsa('#marca');
@@ -242,7 +252,7 @@ module.exports = function (ventana, app) {
     await espera($('.portada'), 'temario borrado');
     ok(await js(`App.estado.temarios.length===0`), 'borrar el temario lo quita todo');
 
-    await pulsa('#importar-temario');
+    await importar();
     await espera(`App.detalle && App.estado.temarios.length===1 && ${$('#simulacro')}`, 'importación');
     ok(await js(`App.detalle.totalPreguntas===9 && !${$('#simulacro')}.disabled`), 'importar el .zip lo recupera con las 9 preguntas, listo para hacer tests');
     await captura('12-importado');
@@ -251,7 +261,7 @@ module.exports = function (ventana, app) {
     for (const [ruta, que, texto] of [[zipExportado, 'el .zip', 'ya existe'], [process.env.TESTTEMARIOS_PREGUNTAS, 'el archivo de la IA', 'todas las preguntas']]) {
       await cerrarAvisos();
       elegir(ruta);
-      await pulsa('#importar-temario');
+      await importar();
       await espera($('.modal'), 'aviso de duplicado');
       ok(await js(`/ya existe/i.test(${$('.modal')}.textContent) && ${$('.modal')}.textContent.includes(${JSON.stringify(texto)})`), `avisa de que ya lo tienes (${que})`);
       await pulsa('.modal-botones .primario');
@@ -260,7 +270,7 @@ module.exports = function (ventana, app) {
 
     // Un segundo archivo amplía el temario, preguntando antes.
     elegir(process.env.TESTTEMARIOS_PREGUNTAS2);
-    await pulsa('#importar-temario');
+    await importar();
     await espera($('.modal'), 'pregunta para ampliar');
     ok(await js(`/112 preguntas nuevas y 1 tema nuevo/.test(${$('.modal')}.textContent)`), 'dice cuántas preguntas y temas nuevos trae');
     await captura('13-ampliar');

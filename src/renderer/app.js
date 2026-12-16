@@ -65,7 +65,6 @@ const App = {
     pon(
       lateral,
       h('button', { class: 'boton primario ancho', id: 'nuevo-temario', onclick: () => App.ir('nuevo') }, '＋ Nuevo temario'),
-      h('button', { class: 'boton ancho', id: 'importar-temario', title: 'Añadir las preguntas de la IA o un temario exportado', onclick: () => App.restaurar() }, '⬆ Importar temario'),
       h('button', { class: 'boton ancho', id: 'exportar-temario', disabled: !App.estado.temarios.length, title: 'Guardar en un archivo un temario con sus preguntas', onclick: () => App.exportarElegido() }, '⬇ Exportar temario'),
       h('h3', null, 'Mis temarios'),
       App.estado.temarios.length
