@@ -70,6 +70,7 @@ cuántos fallos restan un acierto (por defecto 3), nota de aprobado, preguntas y
 | F9 | Instalador con acceso directo | 🟡 |
 | F10 | Exportar e importar temarios con sus preguntas | 🟡 |
 | F11 | Prueba real con tu clave y tu temario | ⬜ |
+| F12 | Aspecto de los tests: pregunta enmarcada y respuestas A, B, C, D en bloques del color elegido | 🟡 |
 
 ## Desarrollo
 

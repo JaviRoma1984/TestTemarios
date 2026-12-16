@@ -20,20 +20,15 @@ function preguntaRepasada(temarioId, item, n) {
     'div',
     { class: `tarjeta repaso ${esFallo(item) ? (blanco ? 'en-blanco' : 'fallada') : 'acertada'}` },
     h('p', { class: 'suave' }, `Pregunta ${n} · ${item.tema}${blanco ? ' · sin contestar' : ''}${item.dudosa ? ' · marcada como dudosa' : ''}`),
-    h('h3', null, item.enunciado),
+    h('h3', { class: 'enunciado' }, item.enunciado),
     h(
-      'ul',
-      { class: 'opciones-repaso' },
-      item.opciones.map((o, i) =>
-        h(
-          'li',
-          { class: i === item.correcta ? 'bien' : i === item.respuesta ? 'mal' : '' },
-          h('span', { class: 'letra' }, LETRAS[i]),
-          h('span', { class: 'crece' }, o),
-          i === item.correcta && h('strong', null, '✓ Correcta'),
-          i === item.respuesta && i !== item.correcta && h('strong', null, '✗ Tu respuesta')
-        )
-      )
+      'div',
+      { class: 'opciones corregida' },
+      item.opciones.map((o, i) => {
+        if (i === item.correcta) return App.bloque(i, o, { clase: 'bien', sello: '✓ Correcta' });
+        if (i === item.respuesta) return App.bloque(i, o, { clase: 'mal', sello: '✗ Tu respuesta' });
+        return App.bloque(i, o);
+      })
     ),
     App.explicacion(item),
     h(

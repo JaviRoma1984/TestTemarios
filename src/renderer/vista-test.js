@@ -3,6 +3,20 @@
 
 const LETRAS = ['A', 'B', 'C', 'D'];
 
+/**
+ * Bloque de una respuesta, con su letra en grande (A, B, C o D).
+ * @param {{clase?:string, sello?:string, onclick?:Function}} o  sin «onclick» no es un botón (repaso)
+ */
+App.bloque = function (i, texto, { clase = '', sello = '', onclick = null } = {}) {
+  return h(
+    onclick ? 'button' : 'div',
+    { class: `opcion ${clase}`, 'aria-pressed': onclick ? String(clase.includes('elegida')) : null, onclick },
+    h('span', { class: 'letra' }, LETRAS[i]),
+    h('span', { class: 'crece' }, texto),
+    sello && h('span', { class: 'sello' }, sello)
+  );
+};
+
 App.vistas.test = async function (caja, { temarioId, test, modo, limiteSeg }) {
   const items = test.items;
   const practica = modo === 'practica';
@@ -54,19 +68,22 @@ App.vistas.test = async function (caja, { temarioId, test, modo, limiteSeg }) {
       ...[
         item.tema && item.tema !== test.titulo && h('p', { class: 'suave' }, item.tema),
         h('h2', { class: 'enunciado' }, item.enunciado),
-        ...item.opciones.map((opcion, i) => {
-          let clase = item.respuesta === i ? 'elegida' : '';
-          if (corregida && i === item.correcta) clase = 'bien';
-          else if (corregida && item.respuesta === i) clase = 'mal';
-          return h(
-            'button',
-            { class: `opcion ${clase}`, 'aria-pressed': item.respuesta === i ? 'true' : 'false', onclick: () => responder(i) },
-            h('span', { class: 'letra' }, LETRAS[i]),
-            h('span', { class: 'crece' }, opcion),
-            corregida && i === item.correcta && h('span', { class: 'marca-ok' }, '✓'),
-            corregida && i === item.respuesta && i !== item.correcta && h('span', { class: 'marca-mal' }, '✗')
-          );
-        }),
+        h(
+          'div',
+          { class: `opciones ${corregida ? 'corregida' : item.respuesta !== null ? 'marcada' : ''}` },
+          item.opciones.map((opcion, i) => {
+            let clase = item.respuesta === i ? 'elegida' : '';
+            let sello = !corregida && item.respuesta === i ? 'Tu respuesta' : '';
+            if (corregida && i === item.correcta) {
+              clase = 'bien';
+              sello = '✓ Correcta';
+            } else if (corregida && item.respuesta === i) {
+              clase = 'mal';
+              sello = '✗ Tu respuesta';
+            }
+            return App.bloque(i, opcion, { clase, sello, onclick: () => responder(i) });
+          })
+        ),
         corregida && App.explicacion(item),
         h(
           'div',
