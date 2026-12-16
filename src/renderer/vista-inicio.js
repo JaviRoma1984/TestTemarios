@@ -1,22 +1,6 @@
 'use strict';
 
-/** Lo único que se puede hacer mientras no haya clave. */
-function pantallaBloqueo() {
-  return h(
-    'div',
-    { class: 'portada tarjeta bloqueo' },
-    h('div', { class: 'portada-icono' }, '🔒'),
-    h('h1', null, 'Añade tu clave de Gemini para empezar'),
-    h('p', null, 'El resto del programa se desbloquea en cuanto la guardes.'),
-    App.formularioClave({ boton: 'Guardar y desbloquear', alGuardar: () => App.pintar() })
-  );
-}
-
 App.vistas.inicio = async function (caja) {
-  if (App.bloqueado()) {
-    caja.append(pantallaBloqueo());
-    return;
-  }
   const temarios = App.estado.temarios;
   if (!temarios.length) {
     caja.append(
@@ -28,14 +12,12 @@ App.vistas.inicio = async function (caja) {
         h(
           'ol',
           { class: 'pasos' },
-          h('li', null, 'Añade el PDF de tu temario.'),
-          h('li', null, 'Revisa los temas y guárdalo.'),
-          h('li', null, 'Las preguntas se crean una sola vez y quedan guardadas.'),
-          h('li', null, 'Haz tests por tema y simulacros de examen.')
+          h('li', null, 'Dale a tu Claude el PDF de tu temario, con las instrucciones del programa.'),
+          h('li', null, 'Importa aquí el archivo que te devuelva.'),
+          h('li', null, 'Haz tests por tema y el examen general de todo.')
         ),
-        h('button', { class: 'boton primario grande', onclick: () => App.ir('importar') }, '＋ Añadir mi primer temario'),
-        h('p', { class: 'suave' }, 'También puedes arrastrar el PDF a esta ventana.'),
-        h('button', { class: 'enlace', onclick: () => App.restaurar() }, '¿Ya tienes un temario exportado? Impórtalo')
+        h('button', { class: 'boton primario grande', onclick: () => App.ir('nuevo') }, '＋ Añadir mi primer temario'),
+        h('button', { class: 'enlace', onclick: () => App.restaurar() }, '¿Ya tienes el archivo? Impórtalo')
       )
     );
     return;
@@ -54,7 +36,7 @@ App.vistas.inicio = async function (caja) {
           h('p', { class: 'suave' }, t.tests ? `${UI.cuantos(t.tests, 'test hecho', 'tests hechos')} · última nota ${UI.nota(t.ultimaNota)}` : 'Todavía sin tests')
         )
       ),
-      h('button', { class: 'tarjeta ficha nueva', onclick: () => App.ir('importar') }, h('span', { class: 'mas' }, '＋'), 'Nuevo temario')
+      h('button', { class: 'tarjeta ficha nueva', onclick: () => App.ir('nuevo') }, h('span', { class: 'mas' }, '＋'), 'Nuevo temario')
     )
   );
 };

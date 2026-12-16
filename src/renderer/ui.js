@@ -1,5 +1,5 @@
 'use strict';
-/* Piezas comunes de la ventana. El texto del PDF y de Gemini se pinta siempre como texto, nunca como HTML. */
+/* Piezas comunes de la ventana. El texto de los archivos importados se pinta siempre como texto, nunca como HTML. */
 
 /** Crea un elemento: h('button', {class:'boton', onclick: fn}, 'Texto', otroElemento) */
 function h(etiqueta, props, ...hijos) {
@@ -70,7 +70,8 @@ const UI = {
       );
       document.getElementById('capas').append(fondo);
       document.addEventListener('keydown', tecla, true);
-      const primero = fondo.querySelector('.modal-botones .primario, .modal-botones .peligro');
+      // Al borrar queda preseleccionado «Cancelar»: un Intro sin querer no se lleva nada por delante.
+      const primero = fondo.querySelector('.modal-botones .primario') || fondo.querySelector('.modal-botones button');
       if (primero) primero.focus();
     });
   },

@@ -56,63 +56,63 @@ module.exports = function (ventana, app) {
     console.log(`  (sin captura ${nombre})`);
   }
 
-  // Las respuestas falsas del Gemini de mentira empiezan siempre así.
-  const esFalsa = `/^(No se regula|Corresponde al pleno|Tiene un plazo de tres)/`;
+  // En los archivos de prueba la respuesta verdadera empieza por «Correcta».
   const contesta = (bien) =>
     js(`(() => { const o=[...document.querySelectorAll('.opcion')];
-      const b=o.find((x)=> ${bien ? '!' : ''}${esFalsa}.test(x.querySelector('.crece').textContent)); b.click(); })()`);
+      const b=o.find((x)=> ${bien ? '' : '!'}/^Correcta /.test(x.querySelector('.crece').textContent)); b.click(); })()`);
   const nota = () => js(`${$('#nota strong')}.textContent`);
   const cerrarAvisos = () => js(`document.getElementById('avisos').replaceChildren()`);
 
-  const todoBloqueado = () => js(`['#btn-ajustes','#nuevo-temario','#importar-temario','#exportar-temario'].every((s)=>document.querySelector(s).disabled)
-    && [...document.querySelectorAll('.lateral-temario')].every((b)=>b.disabled)`);
+  // El diálogo de abrir o guardar no se muestra en las pruebas: se le dice qué archivo «elegir».
+  const elegir = (ruta) => (process.env.TESTTEMARIOS_ARCHIVO = ruta);
+  const zipExportado = process.env.TESTTEMARIOS_ARCHIVO;
+  const todoAbierto = () => js(`['#btn-ajustes','#nuevo-temario','#importar-temario'].every((s)=>!document.querySelector(s).disabled) && !document.querySelector('.bloqueo, #clave')`);
 
   async function completo() {
-    await espera($('.bloqueo'), 'pantalla de bloqueo');
-    ok(await todoBloqueado(), 'sin clave: todo bloqueado menos ponerla');
-    ok(await js(`(async () => { await App.ir('importar'); return App.vista.nombre === 'inicio'; })()`), 'sin clave no se entra en otras pantallas');
-    await captura('00-bloqueado');
-
-    await js(`${$('#clave')}.value='clave-falsa-que-google-rechaza-000'`);
-    await pulsa('#guardar-clave');
-    await espera(`!/^(Comprobando|Sin clave)/.test(${$('#estado-clave')}.textContent)`, 'clave rechazada');
-    ok((await todoBloqueado()) && !(await js(`App.estado.hayClave`)), 'una clave que Google rechaza no desbloquea');
-
-    await js(`${$('#clave')}.value='clave-de-prueba-0000000000'`);
-    await pulsa('#guardar-clave');
-    await espera(`!${$('.bloqueo')} && !${$('#nuevo-temario')}.disabled`, 'desbloqueo');
-    ok(await js(`!${$('#btn-ajustes')}.disabled && !${$('#importar-temario')}.disabled`), 'con la clave se desbloquea todo');
-    await cerrarAvisos();
+    await espera($('.portada'), 'portada');
+    ok(await todoAbierto(), 'al abrir está todo desbloqueado, sin pedir ninguna clave');
+    ok(await js(`!/Gemini|clave/i.test(document.body.innerText)`), 'no queda rastro de Gemini en el inicio');
     await captura('01-inicio');
 
     await pulsa('#btn-ajustes');
     await pulsa('[data-muestra="oscuro"]');
     await espera(`document.documentElement.dataset.color==='oscuro'`);
-    await cerrarAvisos();
+    ok(await js(`!/Gemini|clave|Cobertura/i.test(${$('.panel-ajustes')}.textContent)`), 'en ajustes no queda nada de Gemini');
     await captura('02-ajustes');
     await pulsa('[data-muestra="claro"]');
     await pulsa('#cerrar-ajustes');
+    ok(await js(`App.estado.ajustes.testTema===50 && App.estado.ajustes.simulacroPreguntas===100`), 'de fábrica: tests de 50 y examen general de 100');
 
-    await js(`App.importar([${JSON.stringify(process.env.TESTTEMARIOS_PDF)}]); 0`);
-    await espera($('#guardar-temario'), 'revisión', 20000);
-    ok((await js(`document.querySelectorAll('.fila-tema').length`)) === 3, 'encuentra los 3 temas del PDF');
-    await captura('03-revision');
-    await pulsa('#guardar-temario');
-    await espera(`App.detalle && App.detalle.totalPreguntas===9 && !App.gen`, 'preguntas creadas', 20000);
-    ok(true, 'al guardar crea 9 preguntas y las guarda');
+    await pulsa('#nuevo-temario');
+    await espera($('#copiar-instrucciones'), 'pantalla de nuevo temario');
+    ok(await js(`document.querySelectorAll('.paso').length===3 && /testtemarios-preguntas/.test(${$('#texto-instrucciones')}.textContent) && /al menos 50/.test(${$('#texto-instrucciones')}.textContent)`), '«Nuevo temario» explica los 3 pasos y trae las instrucciones para Claude');
+    await pulsa('#copiar-instrucciones');
+    await espera(`document.getElementById('avisos').textContent.includes('Instrucciones copiadas')`);
+    await cerrarAvisos();
+    await captura('03-nuevo-temario');
+
+    elegir(process.env.TESTTEMARIOS_CLAUDE);
+    await pulsa('#importar-claude');
+    await espera(`App.detalle && App.detalle.totalPreguntas===9 && ${$('#simulacro')}`, 'importación del archivo de Claude');
+    ok((await js(`document.querySelectorAll('.bloque-tema:not(.general)').length`)) === 3, 'importa los 3 temas con sus 9 preguntas y monta los tests');
+    ok(
+      await js(`![...document.querySelectorAll('#principal button')].some((b)=>/Añadir PDF|Exportar|Crear preguntas|Más preguntas/.test(b.textContent))`),
+      'el temario no tiene botones de crear preguntas ni de exportar'
+    );
     await cerrarAvisos();
     await captura('04-temario');
 
-    await pulsa('#exportar');
-    await espera(`document.getElementById('avisos').textContent.includes('Exportado con 9 preguntas')`, 'exportación');
-    ok(fs.statSync(process.env.TESTTEMARIOS_ARCHIVO).size > 500, 'exporta el temario con sus preguntas a un archivo');
-    await cerrarAvisos();
+    elegir(zipExportado);
     await pulsa('#exportar-temario');
-    await espera(`document.getElementById('avisos').textContent.includes('Exportado con 9 preguntas')`, 'exportación desde la barra');
-    ok(!(await js(`!!${$('.modal')}`)), 'el botón de la barra exporta el temario abierto sin preguntar');
+    ok((await js(`document.querySelectorAll('.modal-botones button').length`)) === 2, 'exportar deja escoger el temario');
+    await captura('04d-exportar');
+    await pulsa('.modal-botones .primario');
+    await espera(`document.getElementById('avisos').textContent.includes('Exportado con 9 preguntas')`, 'exportación');
+    ok(fs.readFileSync(zipExportado).subarray(0, 2).toString() === 'PK', 'exporta el temario con sus preguntas a un .zip');
     await cerrarAvisos();
 
     // Test de un tema en modo práctica: una mal y dos bien.
+    ok(await js(`/Test 1/.test(${$('.hacer-test')}.textContent) && /3 preguntas/.test(${$('.hacer-test')}.textContent)`), 'cada tema enseña sus tests numerados');
     await pulsa('.hacer-test');
     await pulsa('.modal-botones .primario');
     await espera($('.opcion'), 'test');
@@ -168,6 +168,10 @@ module.exports = function (ventana, app) {
     await pulsa('.modal-botones .peligro');
     await espera($('#simulacro'), 'vuelta al temario');
     ok((await js(`document.querySelectorAll('.tabla tbody tr').length`)) === 3, 'historial con 3 tests (el abandonado no cuenta)');
+    ok((await js(`document.querySelector('.bloque-tema').querySelectorAll('tbody tr').length`)) === 2, 'el tema 1 guarda su test y el repaso de sus falladas');
+    ok((await js(`document.querySelectorAll('.bloque-tema.general tbody tr').length`)) === 1, 'el examen general tiene su propio historial');
+    ok(await js(`[...document.querySelectorAll('.bloque-tema')].at(-1).classList.contains('general')`), 'el examen general es el último tema');
+    ok(await js(`/última nota/.test(${$('.hacer-test')}.textContent)`), 'el botón del test recuerda la última nota');
     ok(await js(`!${$('#repasar-fallos')}.disabled`), 'quedan fallos para repasar');
 
     // Tiempo agotado: se entrega solo.
@@ -179,6 +183,7 @@ module.exports = function (ventana, app) {
     await pulsa('.ficha');
     await espera($('#simulacro'));
     await captura('09-historial');
+    await js(`document.querySelectorAll('.historial').forEach((d)=>(d.open=true))`);
     await js(`${$('#principal')}.scrollTop = 99999`);
     await captura('09b-historial-abajo');
 
@@ -201,7 +206,7 @@ module.exports = function (ventana, app) {
   async function reabrir() {
     await espera($('.ficha'), 'temario guardado');
     ok(await js(`document.documentElement.dataset.color==='rojo' && document.documentElement.dataset.letra==='muygrande'`), 'recuerda color y letra');
-    ok(await js(`App.estado.hayClave && App.estado.temarios[0].preguntas===9 && App.estado.temarios[0].tests===4`), 'conserva la clave, las 9 preguntas y los 4 tests');
+    ok(await js(`App.estado.temarios[0].preguntas===9 && App.estado.temarios[0].tests===4`), 'conserva las 9 preguntas y los 4 tests');
     await pulsa('.ficha');
     await pulsa('.tabla tbody tr .boton');
     await espera($('#nota'), 'repasar un test antiguo');
@@ -209,35 +214,51 @@ module.exports = function (ventana, app) {
     await pulsa('#marca');
     await pulsa('.ficha');
     await pulsa('#borrar-temario');
+    ok(await js(`/Seguro que quieres borrar/.test(${$('.modal')}.textContent) && document.activeElement.textContent==='Cancelar'`), 'antes de borrar pregunta, con «Cancelar» preseleccionado');
+    await captura('11b-confirmar-borrado');
+    await pulsa('.modal-botones button');
+    ok(await js(`!${$('.modal')} && App.estado.temarios.length===1`), 'cancelar no borra nada');
+    await pulsa('#borrar-temario');
     await pulsa('.modal-botones .peligro');
     await espera($('.portada'), 'temario borrado');
     ok(await js(`App.estado.temarios.length===0`), 'borrar el temario lo quita todo');
 
     await pulsa('#importar-temario');
     await espera(`App.detalle && App.estado.temarios.length===1 && ${$('#simulacro')}`, 'importación');
-    ok(await js(`App.detalle.totalPreguntas===9 && App.detalle.peticionesPendientes===0 && !${$('#simulacro')}.disabled`), 'importar lo recupera con las 9 preguntas, listo para hacer tests');
+    ok(await js(`App.detalle.totalPreguntas===9 && !${$('#simulacro')}.disabled`), 'importar el .zip lo recupera con las 9 preguntas, listo para hacer tests');
     await captura('12-importado');
 
-    // Con dos temarios y ninguno abierto, la barra pregunta cuál exportar.
-    await pulsa('#importar-temario');
-    await espera(`App.estado.temarios.length===2 && ${$('#simulacro')}`, 'segunda importación');
-    await pulsa('#marca');
-    await cerrarAvisos();
-    await pulsa('#exportar-temario');
-    ok((await js(`document.querySelectorAll('.modal-botones button').length`)) === 3, 'con varios temarios pregunta cuál exportar');
-    await captura('12b-cual-exportar');
-    await pulsa('.modal-botones button:nth-child(2)');
-    await espera(`document.getElementById('avisos').textContent.includes('Exportado con 9 preguntas')`, 'exportación elegida');
-    ok(true, 'exporta el temario elegido');
-    await cerrarAvisos();
+    // Importar lo que ya se tiene: avisa y no lo duplica (ni el .zip ni el archivo de Claude).
+    for (const [ruta, que, texto] of [[zipExportado, 'el .zip', 'ya existe'], [process.env.TESTTEMARIOS_CLAUDE, 'el archivo de Claude', 'todas las preguntas']]) {
+      await cerrarAvisos();
+      elegir(ruta);
+      await pulsa('#importar-temario');
+      await espera($('.modal'), 'aviso de duplicado');
+      ok(await js(`/ya existe/i.test(${$('.modal')}.textContent) && ${$('.modal')}.textContent.includes(${JSON.stringify(texto)})`), `avisa de que ya lo tienes (${que})`);
+      await pulsa('.modal-botones .primario');
+      ok(await js(`App.estado.temarios.length===1 && App.estado.temarios[0].preguntas===9`), `no lo duplica (${que})`);
+    }
 
-    await pulsa('#btn-ajustes');
-    await pulsa('#borrar-clave');
-    await pulsa('.modal-botones .peligro');
-    await espera($('.bloqueo'), 'bloqueo al borrar la clave');
-    ok(await todoBloqueado(), 'al borrar la clave se vuelve a bloquear, con el temario guardado');
+    // Un segundo archivo amplía el temario, preguntando antes.
+    elegir(process.env.TESTTEMARIOS_CLAUDE2);
+    await pulsa('#importar-temario');
+    await espera($('.modal'), 'pregunta para ampliar');
+    ok(await js(`/112 preguntas nuevas y 1 tema nuevo/.test(${$('.modal')}.textContent)`), 'dice cuántas preguntas y temas nuevos trae');
+    await captura('13-ampliar');
+    await pulsa('.modal-botones .primario');
+    await espera(`App.detalle && App.detalle.totalPreguntas===121 && !${$('.modal')}`, 'ampliación');
+    ok(await js(`App.detalle.temas.length===4 && App.detalle.temas.every((t)=>t.tests.every((n)=>n<=50)) && App.detalle.temas[0].tests.join()==='50,8'`), 'con 58 preguntas en un tema salen un test de 50 y otro con las 8 restantes');
     await cerrarAvisos();
-    await captura('13-bloqueado-con-temario');
+    await captura('14-ampliado');
+    await pulsa('#simulacro');
+    ok(await js(`/100 preguntas/.test(${$('.modal')}.textContent)`), 'el examen general anuncia 100 preguntas');
+    await pulsa('.modal-botones .primario');
+    await espera($('.opcion'));
+    ok((await js(`document.querySelectorAll('.num').length`)) === 100, 'el examen general lleva 100 preguntas como máximo');
+    await captura('15-examen-100');
+    await pulsa('.cabecera-test .boton');
+    await pulsa('.modal-botones .peligro');
+    await espera($('#simulacro'));
   }
 
   wc.once('did-finish-load', async () => {

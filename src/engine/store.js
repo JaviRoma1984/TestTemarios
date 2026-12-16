@@ -2,9 +2,8 @@
 /*
  * Todo lo que se guarda en el PC:
  *   ajustes.json
- *   temarios/<id>/temario.json    (nombre, temas y estado de la generación)
- *   temarios/<id>/texto.json      (texto de cada tema, por páginas)
- *   temarios/<id>/preguntas.json  (banco de preguntas: se crean una vez y se reutilizan)
+ *   temarios/<id>/temario.json    (nombre y temas)
+ *   temarios/<id>/preguntas.json  (banco de preguntas: se importan una vez y se reutilizan)
  *   temarios/<id>/historial.json  (tests hechos)
  */
 const fs = require('fs');
@@ -20,11 +19,10 @@ const AJUSTES_POR_DEFECTO = {
   aprobado: 5,
   simulacroPreguntas: 100,
   simulacroMinutos: 90,
-  densidad: 'normal',
-  modelo: 'auto',
-  claveCifrada: '',
-  agotados: {},
+  testTema: 50, // preguntas de cada test de un tema
 };
+// Lo que guardaban las versiones que creaban las preguntas con Gemini (incluida la clave).
+const AJUSTES_VIEJOS = ['claveCifrada', 'agotados', 'modelo', 'cobertura'];
 
 class Store {
   constructor(carpeta) {
@@ -74,6 +72,14 @@ class Store {
     return nuevos;
   }
 
+  quitarAjustesViejos() {
+    const ruta = path.join(this.carpeta, 'ajustes.json');
+    const guardados = this._leer(ruta, {});
+    if (!AJUSTES_VIEJOS.some((k) => k in guardados)) return;
+    for (const k of AJUSTES_VIEJOS) delete guardados[k];
+    this._escribir(ruta, guardados);
+  }
+
   nuevoId() {
     return `${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
   }
@@ -95,14 +101,6 @@ class Store {
 
   guardarTemario(t) {
     this._escribir(path.join(this._dir(t.id), 'temario.json'), t);
-  }
-
-  texto(id) {
-    return this._leer(path.join(this._dir(id), 'texto.json'), {});
-  }
-
-  guardarTexto(id, texto) {
-    this._escribir(path.join(this._dir(id), 'texto.json'), texto);
   }
 
   preguntas(id) {

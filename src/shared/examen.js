@@ -29,20 +29,32 @@ function elegirDeTema(preguntas, historial, n, azar = Math.random) {
   return barajar(porPrioridad(preguntas, ultimasRespuestas(historial), azar).slice(0, n), azar);
 }
 
-/** Simulacro: las preguntas se reparten por igual entre todos los temas (una de cada tema por turno). */
-function elegirSimulacro(preguntas, historial, n, azar = Math.random) {
-  const ultimas = ultimasRespuestas(historial);
+/**
+ * Examen general: al azar cada vez, repartido por igual entre todos los temas (una de cada tema
+ * por turno). Por eso dos exámenes distintos pueden coincidir en algunas preguntas y en otras no.
+ */
+function elegirSimulacro(preguntas, n, azar = Math.random) {
   const porTema = new Map();
   for (const q of preguntas) {
     if (!porTema.has(q.temaId)) porTema.set(q.temaId, []);
     porTema.get(q.temaId).push(q);
   }
-  const colas = barajar([...porTema.values()], azar).map((lista) => porPrioridad(lista, ultimas, azar));
+  const colas = barajar([...porTema.values()], azar).map((lista) => barajar(lista, azar));
   const elegidas = [];
   for (let vuelta = 0; elegidas.length < n && colas.some((c) => vuelta < c.length); vuelta++) {
     for (const cola of colas) if (vuelta < cola.length && elegidas.length < n) elegidas.push(cola[vuelta]);
   }
   return barajar(elegidas, azar);
+}
+
+/**
+ * Tests fijos de un tema: Test 1, 2, 3… de «tam» preguntas como máximo, que entre todos recorren el
+ * tema entero sin repetir ninguna. El último lleva las que queden.
+ */
+function testsDeTema(preguntas, tam) {
+  const tests = [];
+  for (let i = 0; i < preguntas.length; i += tam) tests.push(preguntas.slice(i, i + tam));
+  return tests;
 }
 
 /** Preguntas cuya última respuesta fue un fallo o se dejó en blanco. */
@@ -117,6 +129,7 @@ module.exports = {
   ultimasRespuestas,
   elegirDeTema,
   elegirSimulacro,
+  testsDeTema,
   falladas,
   montarItems,
   repetirItems,

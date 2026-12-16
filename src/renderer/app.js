@@ -5,13 +5,12 @@ const App = {
   estado: null,
   vista: { nombre: 'inicio', params: {} },
   vistas: {},
-  gen: null, // último aviso de la generación de preguntas
+  abiertos: new Set(), // historiales desplegados
   testActivo: null,
   turno: 0, // evita que una pantalla lenta pise a otra posterior
 
   async refrescar() {
     App.estado = await api.pedir('estado');
-    App.gen = App.estado.generacion;
     App.aplicarEstilo();
     await App.pintar();
   },
@@ -30,11 +29,6 @@ const App = {
     return si;
   },
 
-  /** Sin clave de Gemini solo se puede hacer una cosa: ponerla. */
-  bloqueado() {
-    return !App.estado.hayClave;
-  },
-
   async ir(nombre, params = {}) {
     if (!(await App.puedeSalir())) return;
     App.vista = { nombre, params };
@@ -43,14 +37,9 @@ const App = {
   },
 
   async pintar() {
-    if (App.testActivo) return; // un test en pantalla no se repinta por avisos de fondo
+    if (App.testActivo) return; // un test en pantalla no se repinta por detrás
     const turno = ++App.turno;
-    if (App.bloqueado()) App.vista = { nombre: 'inicio', params: {} };
-    const rueda = document.getElementById('btn-ajustes');
-    rueda.disabled = App.bloqueado();
-    rueda.title = App.bloqueado() ? 'Se desbloquea al añadir la clave de Gemini' : 'Configuración';
     App.pintarLateral();
-    App.pintarChip();
     document.body.classList.toggle('modo-test', App.vista.nombre === 'test');
     const principal = document.getElementById('principal');
     const caja = h('div', { class: 'contenido' });
@@ -72,19 +61,18 @@ const App = {
   pintarLateral() {
     const actual = App.vista.params.temarioId;
     const lateral = document.getElementById('lateral');
-    const cerrado = App.bloqueado();
     lateral.replaceChildren();
     pon(
       lateral,
-      h('button', { class: 'boton primario ancho', id: 'nuevo-temario', disabled: cerrado, onclick: () => App.ir('importar') }, `${cerrado ? '🔒' : '＋'} Nuevo temario`),
-      h('button', { class: 'boton ancho', id: 'importar-temario', disabled: cerrado, title: 'Añadir un temario exportado, con sus preguntas', onclick: () => App.restaurar() }, `${cerrado ? '🔒' : '⬆'} Importar temario`),
-      h('button', { class: 'boton ancho', id: 'exportar-temario', disabled: cerrado || !App.estado.temarios.length, title: 'Guardar en un archivo un temario con sus preguntas', onclick: () => App.exportarElegido() }, `${cerrado ? '🔒' : '⬇'} Exportar temario`),
-      h('h3', null, `${cerrado ? '🔒 ' : ''}Mis temarios`),
+      h('button', { class: 'boton primario ancho', id: 'nuevo-temario', onclick: () => App.ir('nuevo') }, '＋ Nuevo temario'),
+      h('button', { class: 'boton ancho', id: 'importar-temario', title: 'Añadir las preguntas de Claude o un temario exportado', onclick: () => App.restaurar() }, '⬆ Importar temario'),
+      h('button', { class: 'boton ancho', id: 'exportar-temario', disabled: !App.estado.temarios.length, title: 'Guardar en un archivo un temario con sus preguntas', onclick: () => App.exportarElegido() }, '⬇ Exportar temario'),
+      h('h3', null, 'Mis temarios'),
       App.estado.temarios.length
         ? App.estado.temarios.map((t) =>
             h(
               'button',
-              { class: `lateral-temario ${actual === t.id ? 'activo' : ''}`, disabled: cerrado, onclick: () => App.ir('temario', { temarioId: t.id }) },
+              { class: `lateral-temario ${actual === t.id ? 'activo' : ''}`, onclick: () => App.ir('temario', { temarioId: t.id }) },
               h('strong', null, t.nombre),
               h('span', null, `${UI.cuantos(t.temas, 'tema', 'temas')} · ${UI.cuantos(t.preguntas, 'pregunta', 'preguntas')}`)
             )
@@ -93,29 +81,51 @@ const App = {
     );
   },
 
-  /** Importa un «.testtemario» (el de la ruta, o el que se elija). */
+  /** Importa las preguntas de Claude (.json) o un temario exportado (.zip): el de la ruta, o el que se elija. */
   async restaurar(ruta = null) {
     if (!(await App.puedeSalir())) return;
     await UI.intentar(async () => {
-      const r = await api.pedir('temario:importar', ruta);
+      let r = await api.pedir('temario:importar', ruta);
       if (!r) return;
+      if (r.yaExiste && r.nuevas) {
+        const temas = r.temasNuevos ? ` y ${UI.cuantos(r.temasNuevos, 'tema nuevo', 'temas nuevos')}` : '';
+        const texto = `Ya tienes «${r.yaExiste}». El archivo trae ${UI.cuantos(r.nuevas, 'pregunta nueva', 'preguntas nuevas')}${temas}. ¿Las añado? Lo que ya tienes no se toca.`;
+        if (!(await UI.confirmar('Ese temario ya existe', texto, { si: 'Sí, añadirlas' }))) return;
+        r = await api.pedir('temario:importar', r.ruta, { anadir: true });
+      } else if (r.yaExiste) {
+        let texto = `Ya tienes un temario llamado «${r.yaExiste}». No se ha importado, para no duplicarlo. Si son temarios distintos, cambia antes el nombre del tuyo con ✎.`;
+        if (r.mismoContenido) texto = `Ya tienes este temario guardado como «${r.yaExiste}». No se ha importado, para no duplicarlo. Si prefieres el del archivo, borra antes el tuyo.`;
+        else if (r.nuevas === 0) texto = `Ya tienes «${r.yaExiste}» con todas las preguntas de ese archivo. No se ha añadido nada, para no duplicarlas.`;
+        await UI.modal({ titulo: 'Ese temario ya existe', contenido: h('p', null, texto), botones: [{ texto: 'Entendido', valor: true, clase: 'primario' }] });
+        return;
+      }
       App.estado = await api.pedir('estado');
       await App.ir('temario', { temarioId: r.id });
-      UI.aviso(`Importado «${r.nombre}»: ${UI.cuantos(r.temas, 'tema', 'temas')} y ${UI.cuantos(r.preguntas, 'pregunta', 'preguntas')}.`, 'bien');
+      const preguntas = r.anadidas ? UI.cuantos(r.preguntas, 'pregunta añadida', 'preguntas añadidas') : UI.cuantos(r.preguntas, 'pregunta', 'preguntas');
+      const fuera = r.descartadas ? ` Se han dejado fuera ${UI.cuantos(r.descartadas, 'pregunta mal hecha', 'preguntas mal hechas')}.` : '';
+      UI.aviso(`Importado «${r.nombre}»: ${UI.cuantos(r.temas, 'tema', 'temas')} y ${preguntas}.${fuera}`, 'bien');
     });
   },
 
-  /** Desde la barra: exporta el temario que se está viendo; si no se ve ninguno y hay varios, pregunta cuál. */
+  /** Desde la barra: se elige el temario y después dónde guardar el .zip. */
   async exportarElegido() {
     const { temarios } = App.estado;
-    const abierto = temarios.find((t) => t.id === App.vista.params.temarioId) || (temarios.length === 1 ? temarios[0] : null);
-    const id = abierto
-      ? abierto.id
-      : await UI.modal({
-          titulo: '¿Qué temario exporto?',
-          botones: [{ texto: 'Cancelar', valor: null }, ...temarios.map((t) => ({ texto: t.nombre, valor: t.id }))],
-        });
-    if (id) await App.exportar(id);
+    const abierto = temarios.find((t) => t.id === App.vista.params.temarioId) || temarios[0];
+    const contenido = selector(
+      'exportar',
+      temarios.map((t) => [
+        t.id,
+        t.nombre,
+        `${UI.cuantos(t.temas, 'tema', 'temas')} · ${t.preguntas ? UI.cuantos(t.preguntas, 'pregunta con sus respuestas', 'preguntas con sus respuestas') : 'sin preguntas todavía'}`,
+      ]),
+      abierto.id
+    );
+    const si = await UI.modal({
+      titulo: '¿Qué temario exporto?',
+      contenido,
+      botones: [{ texto: 'Cancelar', valor: false }, { texto: 'Elegir dónde guardarlo…', valor: true, clase: 'primario' }],
+    });
+    if (si) await App.exportar(contenido.querySelector('input:checked').value);
   },
 
   async exportar(temarioId) {
@@ -123,37 +133,6 @@ const App = {
       const r = await api.pedir('temario:exportar', temarioId);
       if (r) UI.aviso(`Exportado con ${UI.cuantos(r.preguntas, 'pregunta', 'preguntas')} en ${r.ruta}`, 'bien');
     });
-  },
-
-  pintarChip() {
-    const chip = document.getElementById('chip-gen');
-    const g = App.gen;
-    const activo = g && (g.estado === 'generando' || g.estado === 'esperando');
-    chip.hidden = !activo;
-    if (!activo) return;
-    chip.textContent = `⏳ Creando preguntas ${g.hechos + 1} de ${g.total}`;
-    chip.onclick = () => App.ir('temario', { temarioId: g.temarioId });
-  },
-
-  async avanceGeneracion(d) {
-    App.gen = d;
-    App.pintarChip();
-    if (d.estado === 'generando' || d.estado === 'esperando') {
-      const panel = document.getElementById('panel-gen');
-      // El panel se repinta solo; la pantalla entera solo cuando cambia de parte (hay preguntas nuevas).
-      if (panel && panel.dataset.temario === d.temarioId) {
-        if (d.estado === 'generando') await App.refrescarDatos();
-        else panel.replaceWith(App.panelGeneracion(d.temarioId));
-      }
-      return;
-    }
-    App.gen = null;
-    App.pintarChip();
-    if (d.estado === 'terminado') UI.aviso(`Listo: ${UI.cuantos(d.creadas, 'pregunta creada y guardada', 'preguntas creadas y guardadas')}.`, 'bien');
-    else if (d.estado === 'sin-cupo') UI.aviso(d.mensaje, 'error');
-    else if (d.estado === 'error') UI.aviso(`La generación se ha parado: ${d.mensaje}`, 'error');
-    else UI.aviso('Generación detenida. Lo ya creado está guardado.');
-    await App.refrescarDatos();
   },
 
   async refrescarDatos() {

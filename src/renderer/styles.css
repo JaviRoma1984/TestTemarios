@@ -73,7 +73,6 @@ button, input, select { font: inherit; color: inherit; }
 .logo { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; background: var(--primary); color: var(--primary-text); }
 .rueda { font-size: 1.5rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; line-height: 1; }
 .rueda:hover { border-color: var(--ink); }
-.chip-gen { border: 1px solid var(--ink); color: var(--ink); background: var(--surface); border-radius: 2rem; padding: .25rem .9rem; font-size: .9rem; cursor: pointer; }
 
 .cuerpo { flex: 1; display: flex; min-height: 0; }
 .lateral { width: 17rem; flex: none; overflow-y: auto; padding: 1rem .8rem; background: var(--surface); border-right: 1px solid var(--border); }
@@ -111,8 +110,6 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); widt
 .campo input, .campo select { font-weight: 400; }
 
 .acciones { display: flex; flex-wrap: wrap; gap: .7rem; margin: .8rem 0 1rem; }
-/* «Guardar temario» siempre a la vista, aunque haya muchos temas. */
-.acciones.pie { position: sticky; bottom: -3rem; margin: 1.4rem 0 0; padding: .8rem 0; background: var(--bg); border-top: 1px solid var(--border); }
 .cabecera { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .contenido > .cabecera { justify-content: flex-start; }
 
@@ -123,15 +120,6 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); widt
 .portada-icono { font-size: 3.2rem; }
 .pasos { display: inline-block; text-align: left; margin: 1rem 0 1.6rem; }
 .pasos + button { display: block; margin: 0 auto .8rem; }
-.zona { text-align: center; padding: 3rem 1.5rem; border: 2px dashed var(--ink); }
-
-/* Sin clave: todo apagado menos el formulario para ponerla. */
-.bloqueo ol { display: table; margin: 1rem auto; text-align: left; }
-.bloqueo .linea { justify-content: center; max-width: 36rem; margin: 1rem auto .4rem; }
-.bloqueo .linea input { flex: 1; min-width: 14rem; }
-.lateral-temario:disabled, .rueda:disabled { opacity: .4; cursor: default; }
-.lateral-temario:disabled:hover { background: none; }
-.rueda:disabled:hover { border-color: var(--border); }
 
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .9rem; margin-top: 1rem; }
 .ficha { text-align: left; cursor: pointer; margin: 0; overflow-wrap: anywhere; }
@@ -142,12 +130,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); widt
 
 .fila-tema { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .fila-tema .crece { min-width: 15rem; }
-.fila-tema.apagado { opacity: .55; }
 .numero { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: .8rem; background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: 1.1rem; }
-.etiqueta { font-weight: 700; color: var(--ink); white-space: nowrap; }
-.titulo-tema { flex: 1; font-weight: 600; min-width: 10rem !important; }
-.nombre { font-size: 1.15rem; }
-.muestra { color: var(--text-muted); font-size: .85rem; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 .progreso { height: .65rem; background: var(--surface-2); border-radius: 1rem; overflow: hidden; }
 .progreso div { height: 100%; background: var(--primary); transition: width .3s; }
@@ -163,6 +146,23 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); widt
 .insignia { display: inline-block; padding: .15rem .65rem; border-radius: 2rem; background: var(--surface-2); font-size: .9rem; font-weight: 600; white-space: nowrap; }
 .insignia.bien { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
 .insignia.mal { color: var(--mal); background: color-mix(in srgb, var(--mal) 14%, var(--surface)); }
+
+/* Pantalla «Nuevo temario»: los pasos y el texto que se le pega a Claude. */
+.paso { display: flex; gap: 1rem; align-items: flex-start; }
+.paso > div { flex: 1; min-width: 0; }
+.paso h2 { margin: .3rem 0 .4rem; font-size: 1.15rem; }
+.paso select { max-width: 100%; }
+.instrucciones { max-height: 16rem; overflow: auto; margin: .8rem 0 0; padding: .8rem 1rem; border-radius: .7rem; background: var(--surface-2); font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Cada tema con su historial plegado; el último bloque es el examen general. */
+.bloque-tema .sin-tests { margin: .7rem 0 0; }
+.tests-tema { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+.tests-tema .boton { display: flex; flex-direction: column; align-items: center; min-width: 8rem; }
+.tests-tema small { font-weight: 400; color: var(--muted, inherit); opacity: .8; }
+.bloque-tema.general { border: 3px solid var(--primary); }
+.historial { margin-top: .8rem; }
+.historial summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.historial .tabla { margin-top: .6rem; }
 
 /* Test */
 .cabecera-test { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .9rem; }

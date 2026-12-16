@@ -1,46 +1,7 @@
 'use strict';
-/* Un temario: generar preguntas, temas, simulacro e historial. */
+/* Un temario: test y historial de cada tema, y el examen general. */
 
 App.detalle = null;
-
-App.panelGeneracion = function (temarioId) {
-  const d = App.detalle;
-  const g = App.gen && App.gen.temarioId === temarioId ? App.gen : null;
-  const panel = h('div', { id: 'panel-gen', 'data-temario': temarioId });
-  if (g) {
-    panel.append(
-      h(
-        'div',
-        { class: 'tarjeta generando' },
-        h('h2', null, `⏳ Creando preguntas: parte ${g.hechos + 1} de ${g.total}`),
-        h('p', null, g.estado === 'esperando' ? `Google pide esperar ${g.segundos} segundos; sigue solo.` : g.tema || ''),
-        UI.progreso(g.hechos, g.total),
-        h('p', { class: 'suave' }, 'Puedes hacer tests con las ya creadas mientras tanto.'),
-        h('button', { class: 'boton', onclick: () => api.pedir('generar:detener') }, 'Detener')
-      )
-    );
-  } else if (d && d.id === temarioId && d.peticionesPendientes) {
-    panel.append(
-      h(
-        'div',
-        { class: 'banda' },
-        h(
-          'div',
-          null,
-          h('strong', null, d.totalPreguntas ? 'Quedan temas sin preguntas. ' : 'Este temario aún no tiene preguntas. '),
-          `Crearlas usará unas ${UI.cuantos(d.peticionesPendientes, 'petición', 'peticiones')} a Gemini. Se hace una sola vez.`
-        ),
-        h('button', { class: 'boton primario', id: 'generar', disabled: !!App.gen, onclick: () => App.generar(temarioId, {}) }, d.totalPreguntas ? 'Continuar' : 'Crear preguntas')
-      )
-    );
-  }
-  return panel;
-};
-
-App.generar = async function (temarioId, opciones) {
-  if (!App.estado.hayClave) return App.abrirAjustes('clave');
-  await UI.intentar(() => api.pedir('generar:iniciar', temarioId, opciones));
-};
 
 App.empezarTest = async function (temarioId, opciones, { modo = 'examen', limiteSeg = 0 } = {}) {
   await UI.intentar(async () => {
@@ -64,47 +25,45 @@ function selector(nombre, opciones, elegido) {
   );
 }
 
-async function prepararTema(temarioId, tema) {
-  const n = tema.preguntas;
-  const cantidades = [10, 20, 30].filter((c) => c < n).map((c) => [c, `${c}`]);
-  cantidades.push([n, `Todas (${n})`]);
+/** parte = número de test del tema. */
+async function prepararTema(temarioId, tema, parte) {
+  const n = tema.tests[parte - 1];
   const contenido = h(
     'div',
     null,
-    h('h3', null, 'Número de preguntas'),
-    selector('cuantas', cantidades, n > 20 ? 20 : n),
+    h('p', null, `${UI.cuantos(n, 'pregunta', 'preguntas')}.`),
     h('h3', null, 'Cómo corregir'),
     selector('modo', [['practica', 'Práctica', 'Corrige cada respuesta al momento'], ['examen', 'Examen', 'Corrige todo al final']], 'practica')
   );
   const si = await UI.modal({
-    titulo: `Tema ${tema.numero}. ${tema.titulo}`,
+    titulo: `Tema ${tema.numero}. ${tema.titulo} · Test ${parte}`,
     contenido,
     botones: [{ texto: 'Cancelar', valor: false }, { texto: 'Empezar test', valor: true, clase: 'primario' }],
   });
   if (!si) return;
-  const de = (nombre) => contenido.querySelector(`input[name=${nombre}]:checked`).value;
-  await App.empezarTest(temarioId, { tipo: 'tema', temaId: tema.id, n: Number(de('cuantas')) }, { modo: de('modo') });
+  const modo = contenido.querySelector('input[name=modo]:checked').value;
+  await App.empezarTest(temarioId, { tipo: 'tema', temaId: tema.id, parte }, { modo });
 }
 
 async function prepararSimulacro(d) {
   const a = App.estado.ajustes;
-  const preguntas = h('input', { type: 'number', id: 'sim-preguntas', min: 1, max: d.totalPreguntas, value: Math.min(a.simulacroPreguntas, d.totalPreguntas) });
+  const n = Math.min(d.totalPreguntas, a.simulacroPreguntas);
   const minutos = h('input', { type: 'number', id: 'sim-minutos', min: 0, max: 600, value: a.simulacroMinutos });
   const resta = a.resta ? `Cada ${UI.nota(Math.round((1 / a.resta) * 100) / 100)} fallos restan un acierto. ` : 'Los fallos no restan. ';
   const si = await UI.modal({
-    titulo: 'Simulacro de examen',
+    titulo: 'Examen general de todo el temario',
     contenido: h(
       'div',
       null,
-      h('p', null, 'Preguntas de todo el temario, repartidas entre los temas. Se corrige al final, como en el examen real.'),
-      h('label', { class: 'campo' }, `Preguntas (hay ${d.totalPreguntas})`, preguntas),
+      h('p', null, `${UI.cuantos(n, 'pregunta', 'preguntas')} de todo el temario, sorteadas ahora y repartidas por igual entre los temas. Se corrige al final, como en el examen real.`),
+      n < a.simulacroPreguntas &&
+        h('p', { class: 'suave' }, `El examen es de ${a.simulacroPreguntas}, pero este temario tiene de momento ${d.totalPreguntas}: saldrán todas.`),
       h('label', { class: 'campo' }, 'Tiempo en minutos (0 = sin límite)', minutos),
       h('p', { class: 'suave' }, `${resta}Las preguntas en blanco no restan. Aprobado desde ${UI.nota(a.aprobado)}.`)
     ),
-    botones: [{ texto: 'Cancelar', valor: false }, { texto: 'Empezar simulacro', valor: true, clase: 'primario' }],
+    botones: [{ texto: 'Cancelar', valor: false }, { texto: 'Empezar examen', valor: true, clase: 'primario' }],
   });
   if (!si) return;
-  const n = Math.min(d.totalPreguntas, Math.max(1, Number(preguntas.value) || 1));
   const limiteSeg = Math.max(0, Number(minutos.value) || 0) * 60;
   await App.empezarTest(d.id, { tipo: 'simulacro', n }, { modo: 'examen', limiteSeg });
 }
@@ -123,9 +82,9 @@ async function renombrar(titulo, valor, guardar) {
 
 async function borrarTemario(d) {
   const si = await UI.confirmar(
-    '¿Borrar este temario?',
+    '¿Seguro que quieres borrar este temario?',
     `Se borrarán «${d.nombre}», sus ${UI.cuantos(d.totalPreguntas, 'pregunta', 'preguntas')} y su historial de tests. No se puede deshacer.`,
-    { si: 'Borrar temario', peligro: true }
+    { si: 'Sí, borrar temario', peligro: true }
   );
   if (!si) return;
   await UI.intentar(() => api.pedir('temario:borrar', d.id));
@@ -138,28 +97,82 @@ function fichaTema(d, tema) {
   const { aciertos, total } = tema.stats;
   return h(
     'div',
-    { class: 'tarjeta fila-tema' },
-    h('span', { class: 'numero' }, tema.numero || '·'),
+    { class: 'tarjeta bloque-tema' },
     h(
       'div',
-      { class: 'crece' },
-      h('h3', null, tema.titulo),
-      h('p', { class: 'suave' }, `${UI.cuantos(tema.preguntas, 'pregunta', 'preguntas')} · páginas ${tema.desde}–${tema.hasta}${tema.pendientes ? ' · faltan preguntas' : ''}`),
-      total > 0 && h('div', { class: 'linea' }, UI.progreso(aciertos, total, 'verde'), h('span', { class: 'suave' }, `${Math.round((aciertos / total) * 100)} % de aciertos (${aciertos} de ${total})`))
+      { class: 'fila-tema' },
+      h('span', { class: 'numero' }, tema.numero || '·'),
+      h(
+        'div',
+        { class: 'crece' },
+        h('h3', null, tema.titulo),
+        h('p', { class: 'suave' }, UI.cuantos(tema.preguntas, 'pregunta', 'preguntas')),
+        total > 0 && h('div', { class: 'linea' }, UI.progreso(aciertos, total, 'verde'), h('span', { class: 'suave' }, `${Math.round((aciertos / total) * 100)} % de aciertos (${aciertos} de ${total})`))
+      ),
+      h(
+        'div',
+        { class: 'linea' },
+        h('button', { class: 'boton pequeno', title: 'Cambiar el título', onclick: () => renombrar('Título del tema', tema.titulo, (v) => api.pedir('tema:renombrar', d.id, tema.id, v)) }, '✎')
+      )
     ),
-    h(
-      'div',
-      { class: 'linea' },
-      h('button', { class: 'boton primario hacer-test', disabled: !tema.preguntas, onclick: () => prepararTema(d.id, tema) }, 'Hacer test'),
-      !tema.pendientes &&
-        h('button', { class: 'boton pequeno', title: 'Pide a Gemini preguntas nuevas de este tema', disabled: !!App.gen, onclick: () => App.generar(d.id, { temaIds: [tema.id], mas: true }) }, '＋ Más preguntas'),
-      h('button', { class: 'boton pequeno', title: 'Cambiar el título', onclick: () => renombrar('Título del tema', tema.titulo, (v) => api.pedir('tema:renombrar', d.id, tema.id, v)) }, '✎')
-    )
+    botonesDeTests(d, tema),
+    historial(d, d.historial.filter((i) => i.temaId === tema.id), tema.id, 'Historial de este tema')
   );
 }
 
-function tablaHistorial(d) {
-  if (!d.historial.length) return h('p', { class: 'suave' }, 'Todavía no has hecho ningún test de este temario.');
+/** Test 1, Test 2… del tema, cada uno con la nota de la última vez que se hizo. */
+function botonesDeTests(d, tema) {
+  if (!tema.tests.length) return h('div', { class: 'tests-tema' }, h('button', { class: 'boton hacer-test', disabled: true }, 'Sin preguntas todavía'));
+  return h(
+    'div',
+    { class: 'tests-tema' },
+    tema.tests.map((n, i) => {
+      const parte = i + 1;
+      const ultimo = d.historial.find((x) => x.temaId === tema.id && x.parte === parte); // viene de reciente a antiguo
+      return h(
+        'button',
+        { class: 'boton hacer-test', onclick: () => prepararTema(d.id, tema, parte) },
+        h('strong', null, `Test ${parte}`),
+        h('small', null, ultimo ? `última nota ${UI.nota(ultimo.resultado.nota)}` : UI.cuantos(n, 'pregunta', 'preguntas'))
+      );
+    })
+  );
+}
+
+/** El último «tema»: el examen de todo el temario, con su propio historial (también los repasos de fallos). */
+function fichaGeneral(d) {
+  const delTema = new Set(d.temas.map((t) => t.id));
+  return h(
+    'div',
+    { class: 'tarjeta bloque-tema general' },
+    h(
+      'div',
+      { class: 'fila-tema' },
+      h('span', { class: 'numero' }, '🎓'),
+      h(
+        'div',
+        { class: 'crece' },
+        h('h3', null, 'Tema final · Examen general de todo el temario'),
+        h('p', { class: 'suave' }, `${App.estado.ajustes.simulacroPreguntas} preguntas de todos los temas, sorteadas cada vez · ${UI.cuantos(d.totalPreguntas, 'pregunta disponible', 'preguntas disponibles')}`)
+      ),
+      h('button', { class: 'boton primario', id: 'simulacro', disabled: !d.totalPreguntas, onclick: () => prepararSimulacro(d) }, 'Hacer examen general')
+    ),
+    historial(d, d.historial.filter((i) => !delTema.has(i.temaId)), `general-${d.id}`, 'Historial de exámenes generales')
+  );
+}
+
+/** Historial plegado, con la última nota a la vista. «lista» viene de lo más reciente a lo más antiguo. */
+function historial(d, lista, clave, titulo) {
+  if (!lista.length) return h('p', { class: 'suave sin-tests' }, `${titulo}: todavía sin tests.`);
+  return h(
+    'details',
+    { class: 'historial', open: App.abiertos.has(clave), ontoggle: (e) => (e.target.open ? App.abiertos.add(clave) : App.abiertos.delete(clave)) },
+    h('summary', null, `${titulo} (${lista.length}) · última nota ${UI.nota(lista[0].resultado.nota)}`),
+    tablaHistorial(d, lista)
+  );
+}
+
+function tablaHistorial(d, lista) {
   const ver = (i, filtro) =>
     UI.intentar(async () => {
       const intento = await api.pedir('intento:leer', d.id, i.id);
@@ -172,7 +185,7 @@ function tablaHistorial(d) {
     h(
       'tbody',
       null,
-      d.historial.map((i) =>
+      lista.map((i) =>
         h(
           'tr',
           null,
@@ -184,14 +197,14 @@ function tablaHistorial(d) {
             'td',
             { class: 'derecha' },
             h('button', { class: 'boton pequeno', onclick: () => ver(i, 'falladas') }, 'Repasar'),
-            h('button', { class: 'boton pequeno', onclick: () => App.empezarTest(d.id, { tipo: 'repetir', intentoId: i.id }, { modo: i.modo, limiteSeg: 0 }) }, '↻ Repetir'),
+            h('button', { class: 'boton pequeno', title: i.tipo === 'simulacro' ? 'Sortea preguntas nuevas' : 'Las mismas preguntas en otro orden', onclick: () => App.empezarTest(d.id, { tipo: 'repetir', intentoId: i.id }, { modo: i.modo, limiteSeg: i.limiteSeg }) }, '↻ Repetir'),
             h(
               'button',
               {
                 class: 'boton pequeno',
                 title: 'Borrar del historial',
                 onclick: async () => {
-                  if (!(await UI.confirmar('¿Borrar este test del historial?', `${i.titulo}, ${UI.fecha(i.fecha)}.`, { si: 'Borrar', peligro: true }))) return;
+                  if (!(await UI.confirmar('¿Seguro que quieres borrar este test del historial?', `${i.titulo}, ${UI.fecha(i.fecha)}. No se puede deshacer.`, { si: 'Sí, borrar', peligro: true }))) return;
                   await UI.intentar(() => api.pedir('intento:borrar', d.id, i.id));
                   await App.refrescarDatos();
                 },
@@ -219,16 +232,11 @@ App.vistas.temario = async function (caja, { temarioId }) {
     h(
       'div',
       { class: 'acciones' },
-      h('button', { class: 'boton primario grande', id: 'simulacro', disabled: !d.totalPreguntas, onclick: () => prepararSimulacro(d) }, '🎓 Simulacro de examen'),
-      h('button', { class: 'boton grande', id: 'repasar-fallos', disabled: !d.falladas, onclick: () => App.empezarTest(d.id, { tipo: 'fallos' }, { modo: 'practica' }) }, `✗ Repasar mis fallos (${d.falladas})`),
-      h('button', { class: 'boton grande', onclick: () => { App.borrador = null; App.ir('importar', { temarioId: d.id }); } }, '＋ Añadir PDF'),
-      h('button', { class: 'boton grande', id: 'exportar', title: 'Guardar en un archivo este temario con sus preguntas y respuestas', onclick: () => App.exportar(d.id) }, '⬇ Exportar'),
+      h('button', { class: 'boton grande', id: 'repasar-fallos', disabled: !d.falladas, title: `Como máximo ${App.estado.ajustes.testTema} cada vez, elegidas al azar`, onclick: () => App.empezarTest(d.id, { tipo: 'fallos' }, { modo: 'practica' }) }, `✗ Repasar mis fallos (${d.falladas})`),
       h('button', { class: 'boton grande peligro', id: 'borrar-temario', onclick: () => borrarTemario(d) }, '🗑 Borrar')
     ),
-    App.panelGeneracion(d.id),
     h('h2', null, 'Test por temas'),
     ...d.temas.map((t) => fichaTema(d, t)),
-    h('h2', null, 'Historial de tests'),
-    tablaHistorial(d)
+    fichaGeneral(d)
   );
 };

@@ -124,6 +124,7 @@ App.vistas.test = async function (caja, { temarioId, test, modo, limiteSeg }) {
       const intento = await api.pedir('test:terminar', temarioId, {
         tipo: test.tipo,
         temaId: test.temaId,
+        parte: test.parte,
         titulo: test.titulo,
         modo,
         limiteSeg,
@@ -190,13 +191,13 @@ App.vistas.test = async function (caja, { temarioId, test, modo, limiteSeg }) {
   }, 0);
 };
 
-/** Explicación y cita del temario que justifican la respuesta correcta. */
+/** Explicación y cita del temario que justifican la respuesta correcta (si el archivo las trae). */
 App.explicacion = function (item) {
   return h(
     'div',
     { class: 'explicacion' },
     item.explicacion && h('p', null, item.explicacion),
     item.cita && h('blockquote', null, `«${item.cita}»`),
-    h('p', { class: 'suave' }, `Temario, página ${item.pagina}`)
+    item.pagina > 0 && h('p', { class: 'suave' }, `Temario, página ${item.pagina}`)
   );
 };

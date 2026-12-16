@@ -36,7 +36,7 @@ function preguntaRepasada(temarioId, item, n) {
       {
         class: 'enlace',
         onclick: async (e) => {
-          if (!(await UI.confirmar('¿Quitar esta pregunta?', 'Si está mal planteada, se borra de tus preguntas guardadas y no volverá a salir.', { si: 'Quitar', peligro: true }))) return;
+          if (!(await UI.confirmar('¿Seguro que quieres quitar esta pregunta?', 'Si está mal planteada, se borra de tus preguntas guardadas y no volverá a salir.', { si: 'Sí, quitar', peligro: true }))) return;
           await UI.intentar(async () => {
             await api.pedir('pregunta:borrar', temarioId, item.qid);
             e.target.replaceWith(h('span', { class: 'suave' }, 'Quitada de tus preguntas.'));
@@ -95,7 +95,7 @@ App.vistas.resultado = async function (caja, params) {
           { class: 'boton primario grande', id: 'practicar-fallos', onclick: () => App.empezarTest(temarioId, { tipo: 'repetir', intentoId: intento.id, soloFalladas: true }, { modo: 'practica' }) },
           malas.length === 1 ? 'Practicar la fallada' : `Practicar las ${malas.length} falladas`
         ),
-      h('button', { class: 'boton grande', id: 'repetir', onclick: () => App.empezarTest(temarioId, { tipo: 'repetir', intentoId: intento.id }, { modo: intento.modo, limiteSeg: intento.limiteSeg }) }, '↻ Repetir este test'),
+      h('button', { class: 'boton grande', id: 'repetir', onclick: () => App.empezarTest(temarioId, { tipo: 'repetir', intentoId: intento.id }, { modo: intento.modo, limiteSeg: intento.limiteSeg }) }, intento.tipo === 'simulacro' ? '↻ Repetir con preguntas nuevas' : '↻ Repetir este test'),
       h('button', { class: 'boton grande', onclick: () => App.ir('temario', { temarioId }) }, 'Volver al temario')
     ),
     temas.length > 1 &&

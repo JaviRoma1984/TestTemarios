@@ -1,77 +1,106 @@
 # TestTemarios
 
-Programa de Windows que convierte un temario en PDF en tests tipo oposición: 4 respuestas y solo una verdadera,
-tests por tema y simulacros de todo el temario, con historial y repaso de los fallos (como en una autoescuela).
+Programa de Windows para preparar oposiciones con tests tipo autoescuela: 4 respuestas y solo una verdadera, tests por
+tema y un examen general de todo el temario, con historial y repaso de los fallos.
+
+Las preguntas las prepara **tu Claude** a partir del PDF del temario; el programa las importa una vez y las guarda.
+No usa ninguna clave ni gasta nada aparte de tu suscripción a Claude, y para hacer tests no necesita internet.
 
 ## Cómo se usa
 
-1. Abre **TestTemarios**. Hasta que pongas tu clave gratuita de Gemini, todo está bloqueado 🔒 salvo el hueco para ponerla.
-2. Pulsa **Conseguir clave** (abre <https://aistudio.google.com/apikey>), crea una clave **en un proyecto sin facturación**, cópiala, pégala y pulsa **Guardar y desbloquear**. Solo se hace una vez (después se cambia o se borra desde la rueda ⚙).
-3. **＋ Nuevo temario**: elige el PDF (o arrástralo a la ventana). Puede ser uno con todo el temario o varios, uno por tema.
-4. Revisa los temas encontrados (puedes cambiar títulos, desmarcar, unir o dividir) y pulsa **Guardar temario**.
-5. Las preguntas se crean en ese momento. Mientras tanto se puede usar el programa.
-6. **Hacer test** en cada tema (modo práctica o examen), **Simulacro de examen** de todo el temario y **Repasar mis fallos**.
+1. **＋ Nuevo temario** → **Copiar instrucciones para Claude**.
+2. En [claude.ai](https://claude.ai) adjunta el PDF de tu temario, pega las instrucciones y envía. Descarga el archivo
+   `.json` que te entregue. Si el temario es largo, Claude te dará un archivo por tema.
+3. **⬆ Importar temario** (o arrastra el archivo a la ventana). Aparecen los temas y sus tests.
+
+Si importas otro archivo con el mismo nombre de temario, el programa dice cuántas preguntas y temas nuevos trae y
+pregunta antes de añadirlos. Lo repetido no entra. Para pedirle más preguntas de un temario que ya tienes, en
+**＋ Nuevo temario** elige **Más preguntas para «…»** antes de copiar las instrucciones.
+
+## Cómo sabe el programa cuál es la respuesta verdadera
+
+El archivo lo dice, pregunta a pregunta:
+
+```json
+{
+  "formato": "testtemarios-preguntas",
+  "temario": "Auxiliar de biblioteca",
+  "temas": [
+    {
+      "numero": 1,
+      "titulo": "El reglamento",
+      "preguntas": [
+        {
+          "enunciado": "¿Cuál es el plazo ordinario del préstamo?",
+          "correcta": "Veintiún días naturales",
+          "incorrectas": ["Quince días", "Un mes", "Diez días hábiles"],
+          "explicacion": "Lo fija el reglamento.",
+          "cita": "plazo ordinario de veintiún días naturales",
+          "pagina": 3
+        }
+      ]
+    }
+  ]
+}
+```
+
+`correcta` es la única verdadera y `incorrectas` son las tres falsas. En cada test las cuatro se barajan en A, B, C y D.
+`explicacion`, `cita` y `pagina` se enseñan al repasar.
+
+El programa deja fuera las preguntas mal hechas (sin 4 opciones distintas, o con «todas las anteriores») y dice cuántas.
+Lo que no puede comprobar es si la respuesta es cierta: la escribe una IA. Si ves una mal, en el repaso hay un enlace
+para quitarla.
+
+## Los tests
+
+- Cada tema tiene sus **Test 1, Test 2, Test 3…** de **50 preguntas como máximo**, que entre todos recorren el tema
+  entero sin repetir ninguna (el último lleva las que queden). Cada tema guarda su historial.
+- El **Tema final · Examen general** son **100 preguntas como máximo** de todos los temas, a partes iguales y sorteadas
+  cada vez. Tiene su propio historial.
+- **Repasar mis fallos** junta lo fallado, de 50 en 50.
+- En cada test se elige **Práctica** (corrige al momento) o **Examen** (corrige al final).
 
 ## Exportar e importar
 
-- **⬇ Exportar temario** (barra de la izquierda, o **⬇ Exportar** dentro de un temario) guarda en un archivo `.testtemario` el temario con sus preguntas y respuestas.
-- **⬆ Importar temario** (barra de la izquierda, o arrastrando el archivo) lo recupera en este o en otro PC, sin volver
-  a llamar a Gemini (aunque en ese PC también hace falta una clave para desbloquear el programa). Nunca pisa un temario que ya tengas.
-
-El archivo no lleva tu clave ni tu historial de tests. Sí lleva el texto del temario: compártelo solo si puedes hacerlo.
-
-## Las preguntas se crean una sola vez
-
-Cada pregunta, con sus respuestas, explicación y cita del temario, **se guarda en el PC**. Hacer, repetir y repasar
-tests no usa Gemini, no gasta cupo y funciona sin internet. Solo se llama a Gemini al crear las preguntas de un tema
-nuevo, al pulsar **＋ Más preguntas** y al transcribir páginas escaneadas.
-
-Antes de guardar una pregunta se comprueba que la frase que cita está de verdad en el temario y que las 4 opciones
-son distintas. Aun así, la escribe una IA: si ves una mal planteada, en el repaso hay un enlace para quitarla.
-
-## Cupo gratuito
-
-- Cada petición cubre unas 8–10 páginas y devuelve unas 30 preguntas.
-- Google limita las peticiones por minuto y por día, **por modelo**. En los modelos Flash gratuitos eran unas 20 al día
-  (noviembre de 2026); las cifras de tu cuenta se ven en Google AI Studio.
-- Cuando un modelo se agota, el programa pasa solo al siguiente. Si se agotan todos, lo creado queda guardado y
-  **Continuar** sigue otro día donde se quedó.
+- **⬇ Exportar temario**: eliges el temario y dónde guardarlo. Sale un `.zip` con sus temas, preguntas y respuestas,
+  sin tu historial.
+- **⬆ Importar temario** lo recupera en este o en otro PC. Si ya existe (mismas preguntas o mismo nombre), avisa y no lo
+  duplica.
 
 ## Privacidad
 
-El texto del temario se envía a Google para crear las preguntas. Según las
-[condiciones de la API de Gemini](https://aistudio.google.com/docs/terms), en el Espacio Económico Europeo, Suiza y
-Reino Unido no se usa para mejorar sus productos, tampoco en la capa gratuita. Las mismas condiciones dicen que una
-aplicación que se ofrezca a usuarios de esas zonas debe usar el servicio de pago: este programa está pensado para uso
-personal, con la clave de cada uno.
-
-La clave se guarda cifrada con tu cuenta de Windows. Temarios, preguntas e historial están en `%APPDATA%\TestTemarios`
-y no salen de tu PC (salvo lo que se envía a Gemini al crear preguntas). Ningún PDF ni dato tuyo va en este repositorio.
+El programa no envía nada por internet. El PDF lo adjuntas tú en claude.ai, con las condiciones de tu cuenta.
+Temarios, preguntas e historial se guardan en `%APPDATA%\TestTemarios`. Ningún PDF ni dato tuyo va en este repositorio.
 
 ## Configuración (⚙)
 
-8 combinaciones de color (las de IntCom), 3 tamaños de letra, clave y modelo de Gemini, cantidad de preguntas por tema,
-cuántos fallos restan un acierto (por defecto 3), nota de aprobado, preguntas y minutos del simulacro.
+8 combinaciones de color (las de IntCom), 3 tamaños de letra, preguntas de cada test de un tema (hasta 50), preguntas
+(hasta 100) y minutos del examen general, cuántos fallos restan un acierto (por defecto 3) y nota de aprobado.
 
 ## Fases
 
-✅ = comprobado por el usuario · 🟡 = hecho y probado en desarrollo, pendiente de que lo compruebe · ⬜ = pendiente
+✅ = comprobado por el usuario · 🟡 = hecho y probado en desarrollo, pendiente de que lo compruebe · ⬜ = pendiente ·
+➖ = retirada
 
 | Fase | Qué | Estado |
 |---|---|---|
-| F1 | Añadir PDF y separar los temas (varios PDF, arrastrar, revisar) | 🟡 |
-| F2 | Guardar y borrar temarios | 🟡 |
-| F3 | Crear preguntas con Gemini gratis y guardarlas para siempre | 🟡 (con un Gemini simulado) |
-| F4 | Test por temas (práctica y examen) | 🟡 |
-| F5 | Simulacro de todo el temario (tiempo y penalización) | 🟡 |
+| F1 | Añadir PDF y separar los temas dentro del programa | ➖ (el PDF ahora va a Claude) |
+| F2 | Guardar y borrar temarios (preguntando antes) | 🟡 |
+| F3 | Crear preguntas con Gemini | ➖ |
+| F4 | Varios tests de hasta 50 preguntas por tema (práctica y examen) | 🟡 |
+| F5 | Examen general de hasta 100 preguntas, sorteadas y a partes iguales | 🟡 |
 | F6 | Historial, repetir tests y repaso de fallos | 🟡 |
 | F7 | Rueda dentada: colores de IntCom y tamaño de letra | 🟡 |
-| F8 | PDF escaneados (transcripción con Gemini) | 🟡 (con un Gemini simulado) |
+| F8 | PDF escaneados con Gemini | ➖ |
 | F9 | Instalador con acceso directo | 🟡 |
-| F10 | Exportar e importar temarios con sus preguntas | 🟡 |
-| F11 | Prueba real con tu clave y tu temario | ⬜ |
-| F12 | Aspecto de los tests: pregunta enmarcada y respuestas A, B, C, D en bloques del color elegido | ✅ |
-| F13 | Programa bloqueado hasta añadir la clave de Gemini | 🟡 |
+| F10 | Exportar e importar temarios en `.zip`, sin duplicados | 🟡 |
+| F11 | Prueba real con tu Claude y tu temario | ⬜ |
+| F12 | Aspecto de los tests: pregunta enmarcada y respuestas A, B, C, D del color elegido | ✅ |
+| F13 | Bloqueo hasta añadir la clave de Gemini | ➖ |
+| F14 | Botón «Crear preguntas» | ➖ |
+| F15 | Barra de progreso de la creación | ➖ |
+| F16 | Historial por tema y examen general con el suyo | 🟡 |
+| F17 | Preguntas hechas por tu Claude e importadas; sin claves y todo desbloqueado | 🟡 |
 
 ## Desarrollo
 
@@ -83,8 +112,8 @@ npm install
 npm start
 ```
 
-- `npm test` — lógica (temas, preguntas, corrección, cupos, PDF) sin ventana.
-- `npm run e2e` — recorre el programa con la ventana real y un Gemini de mentira, sin claves ni internet.
+- `npm test` — lógica (importar, tests, corrección, exportar) sin ventana.
+- `npm run e2e` — recorre el programa con la ventana real y archivos de preguntas inventados.
   `-- --out carpeta` guarda capturas y `-- --exe ruta` prueba el programa ya empaquetado.
 - `npm run icono`, `npm run empaquetar`, `npm run instalar`.
 
