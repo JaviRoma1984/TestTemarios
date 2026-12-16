@@ -44,7 +44,7 @@ App.vistas.nuevo = async function (caja) {
       1,
       'Copia el mensaje para la IA',
       temarios.length > 0 && h('label', { class: 'campo' }, '¿Para qué temario?', para),
-      h('p', null, 'No tienes que escribir nada: copia este mensaje entero. En él se le pide a la IA que guarde el archivo .json en el ', h('strong', null, 'Escritorio'), ' de tu ordenador.'),
+      h('p', null, 'No tienes que escribir nada: copia este mensaje entero. En él se le pide a la IA que saque todas las preguntas que dé cada tema y que guarde el archivo .json en el ', h('strong', null, 'Escritorio'), ' de tu ordenador. Después el programa las reparte en tests.'),
       h('p', { class: 'suave' }, 'Si tu IA no puede guardar en tu ordenador, te dará una descarga (suele ir a «Descargas»): pásala tú al Escritorio.'),
       copiar('copiar-instrucciones'),
       mensaje
@@ -68,7 +68,7 @@ App.vistas.nuevo = async function (caja) {
         null,
         h('li', null, 'Si te lo escribe en pantalla en vez de darte un archivo, dile: «dámelo como archivo .json descargable».'),
         h('li', null, 'Si tu IA no puede crear archivos, copia lo que escriba y guárdalo en un archivo de texto cuyo nombre acabe en .json.'),
-        h('li', null, 'Si el temario es largo, te dará un archivo por tema: contéstale «sigue» y descarga cada uno.')
+        h('li', null, 'Si el temario es largo, te dará varios archivos (uno o más por tema): contéstale «sigue» y descarga cada uno.')
       )
     ),
     paso(

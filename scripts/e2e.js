@@ -105,7 +105,7 @@ module.exports = function (ventana, app) {
     await pulsa('#marca');
     await pulsa('#nuevo-temario');
     await espera($('#copiar-instrucciones'), 'pantalla de nuevo temario');
-    ok(await js(`document.querySelectorAll('.paso').length===5 && /testtemarios-preguntas/.test(${$('#texto-instrucciones')}.textContent) && /al menos 50/.test(${$('#texto-instrucciones')}.textContent)`), '«Nuevo temario» lleva a la misma guía, con sus 5 pasos y el mensaje para la IA');
+    ok(await js(`document.querySelectorAll('.paso').length===5 && /testtemarios-preguntas/.test(${$('#texto-instrucciones')}.textContent) && /tests de 50 como máximo/.test(${$('#texto-instrucciones')}.textContent)`), '«Nuevo temario» lleva a la misma guía, con sus 5 pasos y el mensaje para la IA');
     ok(await js(`!/claude/i.test(document.body.innerText)`), 'la guía habla de «IA», sin nombrar ninguna en concreto');
     await pulsa('#copiar-instrucciones');
     await espera(`document.getElementById('avisos').textContent.includes('Mensaje copiado')`);

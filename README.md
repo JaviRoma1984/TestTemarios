@@ -11,7 +11,8 @@ guarda. No usa ninguna clave, y para hacer tests no necesita internet.
 1. **¿Cómo crear preguntas de un temario?** (arriba, junto a la rueda ⚙; también **＋ Nuevo temario**) abre la guía paso
    a paso. Pulsa **Copiar el mensaje**.
 2. En tu IA (una que admita adjuntar PDF) adjunta el temario, pega el mensaje y envía. Descarga el archivo
-   `.json` que te entregue. Si el temario es largo, te dará un archivo por tema.
+   `.json` que te entregue. El mensaje le pide **todas las preguntas que dé de sí cada tema**, sin número fijo. Si el
+   temario es largo, te dará varios archivos (uno o más por tema).
 3. En el paso 5 de la guía, **Importar el archivo** (o arrastra el archivo a la ventana). Aparecen los temas y sus tests.
 
 Si importas otro archivo con el mismo nombre de temario, el programa dice cuántas preguntas y temas nuevos trae y
@@ -55,7 +56,8 @@ para quitarla.
 ## Los tests
 
 - Cada tema tiene sus **Test 1, Test 2, Test 3…** de **50 preguntas como máximo**, que entre todos recorren el tema
-  entero sin repetir ninguna (el último lleva las que queden). Cada tema guarda su historial.
+  entero sin repetir ninguna (el último lleva las que queden). De un tema corto sale un solo test y de uno largo,
+  muchos. Cada tema guarda su historial.
 - El **Tema final · Examen general** son **100 preguntas como máximo** de todos los temas, a partes iguales y sorteadas
   cada vez. Tiene su propio historial.
 - **Repasar mis fallos** junta lo fallado, de 50 en 50.
@@ -86,22 +88,22 @@ Temarios, preguntas e historial se guardan en `%APPDATA%\TestTemarios`. Ningún 
 | Fase | Qué | Estado |
 |---|---|---|
 | F1 | Añadir PDF y separar los temas dentro del programa | ➖ (el PDF ahora va a la IA) |
-| F2 | Guardar y borrar temarios (preguntando antes) | 🟡 |
+| F2 | Guardar y borrar temarios (preguntando antes) | ✅ |
 | F3 | Crear preguntas con Gemini | ➖ |
 | F4 | Varios tests de hasta 50 preguntas por tema (práctica y examen) | 🟡 |
-| F5 | Examen general de hasta 100 preguntas, sorteadas y a partes iguales | 🟡 |
-| F6 | Historial, repetir tests y repaso de fallos | 🟡 |
-| F7 | Rueda dentada: colores de IntCom y tamaño de letra | 🟡 |
+| F5 | Examen general de hasta 100 preguntas, sorteadas y a partes iguales | ✅ |
+| F6 | Historial, repetir tests y repaso de fallos | ✅ |
+| F7 | Rueda dentada: colores de IntCom y tamaño de letra | ✅ |
 | F8 | PDF escaneados con Gemini | ➖ |
-| F9 | Instalador con acceso directo | 🟡 |
-| F10 | Exportar e importar temarios en `.zip`, sin duplicados | 🟡 |
-| F11 | Prueba real con tu IA y tu temario | ⬜ |
+| F9 | Instalador con acceso directo | ✅ |
+| F10 | Exportar e importar temarios en `.zip`, sin duplicados | ✅ |
+| F11 | Prueba real con tu IA y tu temario | ✅ |
 | F12 | Aspecto de los tests: pregunta enmarcada y respuestas A, B, C, D del color elegido | ✅ |
 | F13 | Bloqueo hasta añadir la clave de Gemini | ➖ |
 | F14 | Botón «Crear preguntas» | ➖ |
 | F15 | Barra de progreso de la creación | ➖ |
-| F16 | Historial por tema y examen general con el suyo | 🟡 |
-| F17 | Preguntas hechas por una IA e importadas; sin claves y todo desbloqueado | 🟡 |
+| F16 | Historial por tema y examen general con el suyo | ✅ |
+| F17 | Preguntas hechas por una IA e importadas; sin claves y todo desbloqueado | ✅ |
 
 ## Desarrollo
 

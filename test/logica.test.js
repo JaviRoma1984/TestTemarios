@@ -43,11 +43,13 @@ test('las instrucciones piden el formato y, al ampliar, respetan nombre y temas'
   assert.match(nuevas, /testtemarios-preguntas/);
   assert.match(nuevas, /"correcta"/);
   assert.match(nuevas, /guárdalas en un archivo \.json en el Escritorio de mi ordenador/);
-  assert.match(nuevas, /al menos 50 preguntas por tema/);
+  assert.match(nuevas, /TODAS las preguntas que dé de sí/);
+  assert.match(nuevas, /tests de 50 como máximo/);
+  assert.doesNotMatch(nuevas, /al menos \d+ preguntas/, 'sin número fijo de preguntas por tema');
   assert.doesNotMatch(nuevas, /YA TENGO/);
   assert.doesNotMatch(nuevas, /claude/i, 'vale para cualquier IA');
   const mas = instrucciones({ porTest: 30, temario: { nombre: 'Mi oposición', temas: [{ numero: 2, titulo: 'El archivo', preguntas: 12 }] } });
-  assert.match(mas, /al menos 30 preguntas/);
+  assert.match(mas, /tests de 30 como máximo/);
   assert.match(mas, /Mi oposición/);
   assert.match(mas, /- 2\. El archivo \(12\)/);
   // El ejemplo de las propias instrucciones tiene la forma que se importa.

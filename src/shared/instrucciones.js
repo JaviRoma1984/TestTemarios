@@ -32,23 +32,24 @@ function instrucciones({ porTest = 50, temario = null } = {}) {
 
 CÓMO HACERLO
 1. Respeta los temas del temario, con su número y su título.
-2. De cada tema cubre todo el contenido, apartado por apartado: definiciones, plazos, órganos, competencias, excepciones, cifras, fechas y enumeraciones. Prepara al menos ${porTest} preguntas por tema (si es tan corto que no da para tantas, las que dé), y más si el tema da para ello, mejor en grupos de ${porTest}: el programa hace tests de ${porTest} como máximo. No repitas preguntas ni rellenes con datos que no estén en el PDF.
-3. Cada pregunta tiene 4 opciones y solo una es verdadera: «correcta» y 3 «incorrectas», falsas pero creíbles y de longitud parecida.
-4. No uses «todas las anteriores» ni «ninguna de las anteriores», ni menciones letras u orden de las opciones: el programa las baraja.
-5. Usa solo la información del PDF. «cita» es una frase copiada literalmente del PDF que demuestra la respuesta y «pagina» la página donde está. «explicacion», una o dos frases.
-6. Antes de entregar, revisa cada pregunta contra el PDF: que la correcta lo sea y que ninguna de las falsas pueda serlo también.
+2. De cada tema saca TODAS las preguntas que dé de sí su información, no un número fijo: recorre apartado por apartado y pregunta cada definición, plazo, órgano, competencia, excepción, cifra, fecha y enumeración. Cuando un dato lo permita, pregúntalo también desde otro ángulo: al revés, cuál es falsa o no está en la lista, cuál de cuatro afirmaciones es correcta, o con un caso práctico.
+3. El programa reparte las preguntas de cada tema en tests de ${porTest} como máximo: de un tema corto saldrá un solo test y de uno largo, muchos, todos distintos. No te pares al llegar a ${porTest} ni recortes preguntas para abreviar. Tampoco las repitas ni rellenes con datos que no estén en el PDF. Si salen más de ${porTest}, ordénalas para que cada grupo de ${porTest} seguidas recorra el tema de principio a fin.
+4. Cada pregunta tiene 4 opciones y solo una es verdadera: «correcta» y 3 «incorrectas», falsas pero creíbles y de longitud parecida.
+5. No uses «todas las anteriores» ni «ninguna de las anteriores», ni menciones letras u orden de las opciones: el programa las baraja.
+6. Usa solo la información del PDF. «cita» es una frase copiada literalmente del PDF que demuestra la respuesta y «pagina» la página donde está. «explicacion», una o dos frases.
+7. Antes de entregar, revisa cada pregunta contra el PDF: que la correcta lo sea y que ninguna de las falsas pueda serlo también.
 
 FORMATO DEL ARCHIVO (JSON válido, sin comentarios)
 ${FORMATO}
 
 SI EL TEMARIO ES LARGO
-No lo hagas todo de golpe: haz un archivo por tema (tema-1.json, tema-2.json…), con el mismo nombre en «temario» en todos, guárdalo en el Escritorio y pregúntame si sigues con el siguiente. El programa los va sumando.
+No lo hagas todo de golpe: ve tema a tema, con un archivo por tema (tema-1.json, tema-2.json…) y el mismo nombre en «temario» en todos. Si las preguntas de un tema no te caben en una respuesta, sigue en otro archivo (tema-1-parte-2.json…) hasta agotar el tema: no saques menos para que quepan. Guarda cada archivo en el Escritorio y pregúntame si sigues. El programa los va sumando.
 `;
   if (temario) {
     texto += `
 YA TENGO PARTE HECHA
 Usa exactamente este nombre en «temario»: ${temario.nombre}
-Mantén estos números de tema (entre paréntesis, las preguntas que ya tengo de cada uno; haz preguntas nuevas, de datos que falten):
+Mantén estos números de tema (entre paréntesis, las preguntas que ya tengo de cada uno). Haz solo preguntas nuevas: de datos que falten o desde otro ángulo.
 ${temario.temas.map((t) => `- ${t.numero}. ${t.titulo} (${t.preguntas})`).join('\n')}
 `;
   }
