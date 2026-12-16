@@ -14,7 +14,7 @@ tests por tema y simulacros de todo el temario, con historial y repaso de los fa
 
 ## Exportar e importar
 
-- **⬇ Exportar** (dentro de un temario) guarda en un archivo `.testtemario` el temario con sus preguntas y respuestas.
+- **⬇ Exportar temario** (barra de la izquierda, o **⬇ Exportar** dentro de un temario) guarda en un archivo `.testtemario` el temario con sus preguntas y respuestas.
 - **⬆ Importar temario** (barra de la izquierda, o arrastrando el archivo) lo recupera en este o en otro PC, sin volver
   a llamar a Gemini (aunque en ese PC también hace falta una clave para desbloquear el programa). Nunca pisa un temario que ya tengas.
 

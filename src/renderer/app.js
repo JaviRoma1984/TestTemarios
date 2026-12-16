@@ -78,6 +78,7 @@ const App = {
       lateral,
       h('button', { class: 'boton primario ancho', id: 'nuevo-temario', disabled: cerrado, onclick: () => App.ir('importar') }, `${cerrado ? '🔒' : '＋'} Nuevo temario`),
       h('button', { class: 'boton ancho', id: 'importar-temario', disabled: cerrado, title: 'Añadir un temario exportado, con sus preguntas', onclick: () => App.restaurar() }, `${cerrado ? '🔒' : '⬆'} Importar temario`),
+      h('button', { class: 'boton ancho', id: 'exportar-temario', disabled: cerrado || !App.estado.temarios.length, title: 'Guardar en un archivo un temario con sus preguntas', onclick: () => App.exportarElegido() }, `${cerrado ? '🔒' : '⬇'} Exportar temario`),
       h('h3', null, `${cerrado ? '🔒 ' : ''}Mis temarios`),
       App.estado.temarios.length
         ? App.estado.temarios.map((t) =>
@@ -102,6 +103,19 @@ const App = {
       await App.ir('temario', { temarioId: r.id });
       UI.aviso(`Importado «${r.nombre}»: ${UI.cuantos(r.temas, 'tema', 'temas')} y ${UI.cuantos(r.preguntas, 'pregunta', 'preguntas')}.`, 'bien');
     });
+  },
+
+  /** Desde la barra: exporta el temario que se está viendo; si no se ve ninguno y hay varios, pregunta cuál. */
+  async exportarElegido() {
+    const { temarios } = App.estado;
+    const abierto = temarios.find((t) => t.id === App.vista.params.temarioId) || (temarios.length === 1 ? temarios[0] : null);
+    const id = abierto
+      ? abierto.id
+      : await UI.modal({
+          titulo: '¿Qué temario exporto?',
+          botones: [{ texto: 'Cancelar', valor: null }, ...temarios.map((t) => ({ texto: t.nombre, valor: t.id }))],
+        });
+    if (id) await App.exportar(id);
   },
 
   async exportar(temarioId) {

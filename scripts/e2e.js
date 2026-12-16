@@ -64,7 +64,7 @@ module.exports = function (ventana, app) {
   const nota = () => js(`${$('#nota strong')}.textContent`);
   const cerrarAvisos = () => js(`document.getElementById('avisos').replaceChildren()`);
 
-  const todoBloqueado = () => js(`['#btn-ajustes','#nuevo-temario','#importar-temario'].every((s)=>document.querySelector(s).disabled)
+  const todoBloqueado = () => js(`['#btn-ajustes','#nuevo-temario','#importar-temario','#exportar-temario'].every((s)=>document.querySelector(s).disabled)
     && [...document.querySelectorAll('.lateral-temario')].every((b)=>b.disabled)`);
 
   async function completo() {
@@ -106,6 +106,10 @@ module.exports = function (ventana, app) {
     await pulsa('#exportar');
     await espera(`document.getElementById('avisos').textContent.includes('Exportado con 9 preguntas')`, 'exportación');
     ok(fs.statSync(process.env.TESTTEMARIOS_ARCHIVO).size > 500, 'exporta el temario con sus preguntas a un archivo');
+    await cerrarAvisos();
+    await pulsa('#exportar-temario');
+    await espera(`document.getElementById('avisos').textContent.includes('Exportado con 9 preguntas')`, 'exportación desde la barra');
+    ok(!(await js(`!!${$('.modal')}`)), 'el botón de la barra exporta el temario abierto sin preguntar');
     await cerrarAvisos();
 
     // Test de un tema en modo práctica: una mal y dos bien.
@@ -213,6 +217,19 @@ module.exports = function (ventana, app) {
     await espera(`App.detalle && App.estado.temarios.length===1 && ${$('#simulacro')}`, 'importación');
     ok(await js(`App.detalle.totalPreguntas===9 && App.detalle.peticionesPendientes===0 && !${$('#simulacro')}.disabled`), 'importar lo recupera con las 9 preguntas, listo para hacer tests');
     await captura('12-importado');
+
+    // Con dos temarios y ninguno abierto, la barra pregunta cuál exportar.
+    await pulsa('#importar-temario');
+    await espera(`App.estado.temarios.length===2 && ${$('#simulacro')}`, 'segunda importación');
+    await pulsa('#marca');
+    await cerrarAvisos();
+    await pulsa('#exportar-temario');
+    ok((await js(`document.querySelectorAll('.modal-botones button').length`)) === 3, 'con varios temarios pregunta cuál exportar');
+    await captura('12b-cual-exportar');
+    await pulsa('.modal-botones button:nth-child(2)');
+    await espera(`document.getElementById('avisos').textContent.includes('Exportado con 9 preguntas')`, 'exportación elegida');
+    ok(true, 'exporta el temario elegido');
+    await cerrarAvisos();
 
     await pulsa('#btn-ajustes');
     await pulsa('#borrar-clave');
