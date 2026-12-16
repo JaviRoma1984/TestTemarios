@@ -90,7 +90,7 @@ Temarios, preguntas e historial se guardan en `%APPDATA%\TestTemarios`. Ningún 
 | F1 | Añadir PDF y separar los temas dentro del programa | ➖ (el PDF ahora va a la IA) |
 | F2 | Guardar y borrar temarios (preguntando antes) | ✅ |
 | F3 | Crear preguntas con Gemini | ➖ |
-| F4 | Varios tests de hasta 50 preguntas por tema (práctica y examen) | 🟡 |
+| F4 | Varios tests de hasta 50 preguntas por tema (práctica y examen) | ✅ |
 | F5 | Examen general de hasta 100 preguntas, sorteadas y a partes iguales | ✅ |
 | F6 | Historial, repetir tests y repaso de fallos | ✅ |
 | F7 | Rueda dentada: colores de IntCom y tamaño de letra | ✅ |
